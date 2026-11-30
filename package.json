@@ -1,0 +1,14 @@
+{
+  "name": "orbit-demo",
+  "private": true,
+  "description": "Static, browser-only demo of the Orbit platform, published with GitHub Pages.",
+  "scripts": {
+    "sync": "node scripts/sync-from-orbit.mjs",
+    "serve": "node -e \"require('http').createServer((q,s)=>{const p=require('path').join('site',q.url.split('?')[0].replace(/\\/$/,'/index.html'));require('fs').readFile(p,(e,d)=>{s.writeHead(e?404:200,{'Content-Type':p.endsWith('.html')?'text/html':p.endsWith('.svg')?'image/svg+xml':'text/javascript'});s.end(d)})}).listen(8080,()=>console.log('http://localhost:8080'))\"",
+    "test": "node tests/demo.test.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}

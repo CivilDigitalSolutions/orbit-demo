@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit Demo</title>
+<meta name="description" content="Clickable demonstration of the Orbit referral and case management platform. All people, places and references are fictional.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>html, body { margin: 0; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Leaflet 1.9.4 (BSD-2-Clause), image rules removed */
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+.leaflet-container { overflow: hidden; }
+.leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow { -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-user-drag: none; }
+.leaflet-tile::selection { background: transparent; }
+.leaflet-safari .leaflet-tile { image-rendering: -webkit-optimize-contrast; }
+.leaflet-safari .leaflet-tile-container { width: 1600px; height: 1600px; -webkit-transform-origin: 0 0; }
+.leaflet-marker-icon, .leaflet-marker-shadow { display: block; }
+.leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
+.leaflet-container .leaflet-marker-pane img, .leaflet-container .leaflet-shadow-pane img, .leaflet-container .leaflet-tile-pane img, .leaflet-container img.leaflet-image-layer, .leaflet-container .leaflet-tile { max-width: none !important; max-height: none !important; width: auto; padding: 0; }
+.leaflet-container img.leaflet-tile { mix-blend-mode: plus-lighter; }
+.leaflet-container.leaflet-touch-zoom { -ms-touch-action: pan-x pan-y; touch-action: pan-x pan-y; }
+.leaflet-container.leaflet-touch-drag { -ms-touch-action: pinch-zoom; touch-action: none; touch-action: pinch-zoom; }
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom { -ms-touch-action: none; touch-action: none; }
+.leaflet-container { -webkit-tap-highlight-color: transparent; }
+.leaflet-container a { -webkit-tap-highlight-color: rgba(51, 181, 229, 0.4); }
+.leaflet-tile { filter: inherit; visibility: hidden; }
+.leaflet-tile-loaded { visibility: inherit; }
+.leaflet-zoom-box { width: 0; height: 0; -moz-box-sizing: border-box; box-sizing: border-box; z-index: 800; }
+.leaflet-overlay-pane svg { -moz-user-select: none; }
+.leaflet-pane { z-index: 400; }
+.leaflet-tile-pane { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane { z-index: 500; }
+.leaflet-marker-pane { z-index: 600; }
+.leaflet-tooltip-pane { z-index: 650; }
+.leaflet-popup-pane { z-index: 700; }
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg { z-index: 200; }
+.leaflet-vml-shape { width: 1px; height: 1px; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: visiblePainted; pointer-events: auto; }
+.leaflet-top, .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; }
+.leaflet-right { right: 0; }
+.leaflet-bottom { bottom: 0; }
+.leaflet-left { left: 0; }
+.leaflet-control { float: left; clear: both; }
+.leaflet-right .leaflet-control { float: right; }
+.leaflet-top .leaflet-control { margin-top: 10px; }
+.leaflet-bottom .leaflet-control { margin-bottom: 10px; }
+.leaflet-left .leaflet-control { margin-left: 10px; }
+.leaflet-right .leaflet-control { margin-right: 10px; }
+.leaflet-fade-anim .leaflet-popup { opacity: 0; -webkit-transition: opacity 0.2s linear; -moz-transition: opacity 0.2s linear; transition: opacity 0.2s linear; }
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup { opacity: 1; }
+.leaflet-zoom-animated { -webkit-transform-origin: 0 0; -ms-transform-origin: 0 0; transform-origin: 0 0; }
+svg.leaflet-zoom-animated { will-change: transform; }
+.leaflet-zoom-anim .leaflet-zoom-animated { -webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1); -moz-transition: -moz-transform 0.25s cubic-bezier(0,0,0.25,1); transition: transform 0.25s cubic-bezier(0,0,0.25,1); }
+.leaflet-zoom-anim .leaflet-tile, .leaflet-pan-anim .leaflet-tile { -webkit-transition: none; -moz-transition: none; transition: none; }
+.leaflet-zoom-anim .leaflet-zoom-hide { visibility: hidden; }
+.leaflet-interactive { cursor: pointer; }
+.leaflet-grab { cursor: -webkit-grab; cursor: -moz-grab; cursor: grab; }
+.leaflet-crosshair, .leaflet-crosshair .leaflet-interactive { cursor: crosshair; }
+.leaflet-popup-pane, .leaflet-control { cursor: auto; }
+.leaflet-dragging .leaflet-grab, .leaflet-dragging .leaflet-grab .leaflet-interactive, .leaflet-dragging .leaflet-marker-draggable { cursor: move; cursor: -webkit-grabbing; cursor: -moz-grabbing; cursor: grabbing; }
+.leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-image-layer, .leaflet-pane > svg path, .leaflet-tile-container { pointer-events: none; }
+.leaflet-marker-icon.leaflet-interactive, .leaflet-image-layer.leaflet-interactive, .leaflet-pane > svg path.leaflet-interactive, svg.leaflet-image-layer.leaflet-interactive path { pointer-events: visiblePainted; pointer-events: auto; }
+.leaflet-container { background: #ddd; outline-offset: 1px; }
+.leaflet-container a { color: #0078A8; }
+.leaflet-zoom-box { border: 2px dotted #38f; background: rgba(255,255,255,0.5); }
+.leaflet-container { font-family: "Helvetica Neue", Arial, Helvetica, sans-serif; font-size: 12px; font-size: 0.75rem; line-height: 1.5; }
+.leaflet-bar { box-shadow: 0 1px 5px rgba(0,0,0,0.65); border-radius: 4px; }
+.leaflet-bar a { background-color: #fff; border-bottom: 1px solid #ccc; width: 26px; height: 26px; line-height: 26px; display: block; text-align: center; text-decoration: none; color: black; }
+.leaflet-bar a, .leaflet-control-layers-toggle { background-position: 50% 50%; background-repeat: no-repeat; display: block; }
+.leaflet-bar a:hover, .leaflet-bar a:focus { background-color: #f4f4f4; }
+.leaflet-bar a:first-child { border-top-left-radius: 4px; border-top-right-radius: 4px; }
+.leaflet-bar a:last-child { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; border-bottom: none; }
+.leaflet-bar a.leaflet-disabled { cursor: default; background-color: #f4f4f4; color: #bbb; }
+.leaflet-touch .leaflet-bar a { width: 30px; height: 30px; line-height: 30px; }
+.leaflet-touch .leaflet-bar a:first-child { border-top-left-radius: 2px; border-top-right-radius: 2px; }
+.leaflet-touch .leaflet-bar a:last-child { border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; }
+.leaflet-control-zoom-in, .leaflet-control-zoom-out { font: bold 18px 'Lucida Console', Monaco, monospace; text-indent: 1px; }
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out { font-size: 22px; }
+.leaflet-control-layers { box-shadow: 0 1px 5px rgba(0,0,0,0.4); background: #fff; border-radius: 5px; }
+.leaflet-touch .leaflet-control-layers-toggle { width: 44px; height: 44px; }
+.leaflet-control-layers .leaflet-control-layers-list, .leaflet-control-layers-expanded .leaflet-control-layers-toggle { display: none; }
+.leaflet-control-layers-expanded .leaflet-control-layers-list { display: block; position: relative; }
+.leaflet-control-layers-expanded { padding: 6px 10px 6px 6px; color: #333; background: #fff; }
+.leaflet-control-layers-scrollbar { overflow-y: scroll; overflow-x: hidden; padding-right: 5px; }
+.leaflet-control-layers-selector { margin-top: 2px; position: relative; top: 1px; }
+.leaflet-control-layers label { display: block; font-size: 13px; font-size: 1.08333em; }
+.leaflet-control-layers-separator { height: 0; border-top: 1px solid #ddd; margin: 5px -10px 5px -6px; }
+.leaflet-container .leaflet-control-attribution { background: #fff; background: rgba(255, 255, 255, 0.8); margin: 0; }
+.leaflet-control-attribution, .leaflet-control-scale-line { padding: 0 5px; color: #333; line-height: 1.4; }
+.leaflet-control-attribution a { text-decoration: none; }
+.leaflet-control-attribution a:hover, .leaflet-control-attribution a:focus { text-decoration: underline; }
+.leaflet-attribution-flag { display: inline !important; vertical-align: baseline !important; width: 1em; height: 0.6669em; }
+.leaflet-left .leaflet-control-scale { margin-left: 5px; }
+.leaflet-bottom .leaflet-control-scale { margin-bottom: 5px; }
+.leaflet-control-scale-line { border: 2px solid #777; border-top: none; line-height: 1.1; padding: 2px 5px 1px; white-space: nowrap; -moz-box-sizing: border-box; box-sizing: border-box; background: rgba(255, 255, 255, 0.8); text-shadow: 1px 1px #fff; }
+.leaflet-control-scale-line:not(:first-child) { border-top: 2px solid #777; border-bottom: none; margin-top: -2px; }
+.leaflet-control-scale-line:not(:first-child):not(:last-child) { border-bottom: 2px solid #777; }
+.leaflet-touch .leaflet-control-attribution, .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { box-shadow: none; }
+.leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { border: 2px solid rgba(0,0,0,0.2); background-clip: padding-box; }
+.leaflet-popup { position: absolute; text-align: center; margin-bottom: 20px; }
+.leaflet-popup-content-wrapper { padding: 1px; text-align: left; border-radius: 12px; }
+.leaflet-popup-content { margin: 13px 24px 13px 20px; line-height: 1.3; font-size: 13px; font-size: 1.08333em; min-height: 1px; }
+.leaflet-popup-content p { margin: 17px 0; margin: 1.3em 0; }
+.leaflet-popup-tip-container { width: 40px; height: 20px; position: absolute; left: 50%; margin-top: -1px; margin-left: -20px; overflow: hidden; pointer-events: none; }
+.leaflet-popup-tip { width: 17px; height: 17px; padding: 1px; margin: -10px auto 0; pointer-events: auto; -webkit-transform: rotate(45deg); -moz-transform: rotate(45deg); -ms-transform: rotate(45deg); transform: rotate(45deg); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: white; color: #333; box-shadow: 0 3px 14px rgba(0,0,0,0.4); }
+.leaflet-container a.leaflet-popup-close-button { position: absolute; top: 0; right: 0; border: none; text-align: center; width: 24px; height: 24px; font: 16px/24px Tahoma, Verdana, sans-serif; color: #757575; text-decoration: none; background: transparent; }
+.leaflet-container a.leaflet-popup-close-button:hover, .leaflet-container a.leaflet-popup-close-button:focus { color: #585858; }
+.leaflet-popup-scrolled { overflow: auto; }
+.leaflet-oldie .leaflet-popup-content-wrapper { -ms-zoom: 1; }
+.leaflet-oldie .leaflet-popup-tip { width: 24px; margin: 0 auto; -ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)"; filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678); }
+.leaflet-oldie .leaflet-control-zoom, .leaflet-oldie .leaflet-control-layers, .leaflet-oldie .leaflet-popup-content-wrapper, .leaflet-oldie .leaflet-popup-tip { border: 1px solid #999; }
+.leaflet-div-icon { background: #fff; border: 1px solid #666; }
+.leaflet-tooltip { position: absolute; padding: 6px; background-color: #fff; border: 1px solid #fff; border-radius: 3px; color: #222; white-space: nowrap; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+.leaflet-tooltip.leaflet-interactive { cursor: pointer; pointer-events: auto; }
+.leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { position: absolute; pointer-events: none; border: 6px solid transparent; background: transparent; content: ""; }
+.leaflet-tooltip-bottom { margin-top: 6px; }
+.leaflet-tooltip-top { margin-top: -6px; }
+.leaflet-tooltip-bottom:before, .leaflet-tooltip-top:before { left: 50%; margin-left: -6px; }
+.leaflet-tooltip-top:before { bottom: 0; margin-bottom: -12px; border-top-color: #fff; }
+.leaflet-tooltip-bottom:before { top: 0; margin-top: -12px; margin-left: -6px; border-bottom-color: #fff; }
+.leaflet-tooltip-left { margin-left: -6px; }
+.leaflet-tooltip-right { margin-left: 6px; }
+.leaflet-tooltip-left:before, .leaflet-tooltip-right:before { top: 50%; margin-top: -6px; }
+.leaflet-tooltip-left:before { right: 0; margin-right: -12px; border-left-color: #fff; }
+.leaflet-tooltip-right:before { left: 0; margin-left: -12px; border-right-color: #fff; }
+.leaflet-control { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+</style>
+<style>
+/* Orbit design system: navy chrome, white panels on mist, flat, 4/8px corners,
+   no pills, no side stripes, minimal wording. Layout: top bar + nav band, one content column. */
+:root {
+  --navy: #0B2545; --blue: #2E6BFF; --blue-text: #2560E6; --teal: #00C2A8; --teal-text: #007A6A;
+  --slate: #6B7C93; --slate-text: #5A6B82; --mist: #F4F7FA; --white: #FFFFFF; --line: #DCE3EB;
+  --danger: #B42318; --warning: #8A5300;
+
+  --bg: var(--mist); --surface: var(--white); --surface-2: #EEF2F7; --text: var(--navy); --muted: var(--slate-text);
+  --border: var(--line); --action: var(--blue); --on-action: var(--white); --link: var(--blue-text);
+  --selected: var(--teal); --ok: var(--teal-text); --hover: #EEF2F7; --focus: var(--blue);
+  --nav-bg: var(--navy); --nav-text: #DCE6F2; --nav-hover: rgba(255,255,255,0.12);
+  --proto-bg: #E6ECF3; --scrim: rgba(11,37,69,0.45);
+  --map-bg: #E9EEF3; --map-land: #F7F9FB; --map-edge: #D3DCE6; --map-park: #DFF1EC; --map-water: #CBDDF5;
+  --map-road: #FFFFFF; --map-road-edge: #CFD8E2; --map-label: #5A6B82; --pt: var(--navy); --pt-ring: var(--white);
+  --shadow: 0 4px 16px rgba(11,37,69,0.12);
+
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xl: 700 1.5rem/2rem var(--font); --text-lg: 600 1.125rem/1.625rem var(--font);
+  --text-md: 400 0.9375rem/1.375rem var(--font); --text-sm: 500 0.8125rem/1.125rem var(--font);
+  --r-sm: 4px; --r-md: 8px; --tap: 44px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A1524; --surface: #0F2036; --surface-2: #142842; --text: #E7EDF5; --muted: #A3B2C6; --border: #22375A;
+  --action: #2E6BFF; --link: #8DB0FF; --selected: #2FD6BE; --ok: #45D9C4; --hover: #16304F; --focus: #8DB0FF;
+  --danger: #FF8577; --warning: #EDB65A; --nav-bg: #061120; --proto-bg: #0D1C30; --scrim: rgba(0,0,0,0.6);
+  --map-bg: #0C1B2E; --map-land: #13263F; --map-edge: #22375A; --map-park: #143A3A; --map-water: #1A3A66;
+  --map-road: #2A4466; --map-road-edge: #1A2D47; --map-label: #A3B2C6; --pt: #E7EDF5; --pt-ring: #0F2036;
+  --shadow: 0 4px 16px rgba(0,0,0,0.45); color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0A1524; --surface: #0F2036; --surface-2: #142842; --text: #E7EDF5; --muted: #A3B2C6; --border: #22375A;
+  --action: #2E6BFF; --link: #8DB0FF; --selected: #2FD6BE; --ok: #45D9C4; --hover: #16304F; --focus: #8DB0FF;
+  --danger: #FF8577; --warning: #EDB65A; --nav-bg: #061120; --proto-bg: #0D1C30; --scrim: rgba(0,0,0,0.6);
+  --map-bg: #0C1B2E; --map-land: #13263F; --map-edge: #22375A; --map-park: #143A3A; --map-water: #1A3A66;
+  --map-road: #2A4466; --map-road-edge: #1A2D47; --map-label: #A3B2C6; --pt: #E7EDF5; --pt-ring: #0F2036;
+  --shadow: 0 4px 16px rgba(0,0,0,0.45); color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: var(--text-md); }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--link); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1160px; margin: 0 auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Prototype bar */
+.proto { background: var(--proto-bg); font: var(--text-sm); }
+.proto .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 8px; }
+.proto-label { color: var(--muted); flex: 1; min-width: 12rem; }
+.proto-label strong { color: var(--text); font-weight: 600; }
+.proto select { min-height: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); }
+.proto label { display: flex; align-items: center; gap: 8px; }
+
+/* Navigation */
+.nav { position: relative; background: var(--nav-bg); color: var(--white); overflow: hidden; }
+.nav .wrap { display: flex; align-items: center; gap: 16px; min-height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font: 700 1.125rem/1 var(--font); letter-spacing: 0.12em; flex: none; background: none; border: 0; padding: 0; cursor: pointer; }
+.brand svg { width: 28px; height: 28px; }
+.nav-links { display: flex; flex: 1; min-width: 0; gap: 2px; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.nav-link { display: flex; align-items: center; min-height: 56px; padding: 0 12px; color: var(--nav-text); background: none; border: 0; border-bottom: 2px solid transparent; font-weight: 500; cursor: pointer; }
+.nav-link:hover { color: var(--white); }
+.nav-link[aria-current="page"] { color: var(--white); border-bottom-color: var(--selected); }
+.nav-link:focus-visible, .brand:focus-visible { outline: 2px solid var(--selected); outline-offset: -2px; }
+.nav-menu { display: none; margin-left: auto; }
+.nav.is-collapsed .nav-links { visibility: hidden; position: absolute; pointer-events: none; }
+.nav.is-collapsed .nav-menu { display: block; }
+.nav-user { color: var(--nav-text); font: var(--text-sm); white-space: nowrap; }
+.nav.is-collapsed .nav-user { display: none; }
+
+/* Page */
+main { padding-block: 24px 64px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.page-head h1 { font: var(--text-xl); flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.page-head h1:focus { outline: none; }
+.page-actions { display: flex; align-items: center; gap: 4px; }
+.meta { color: var(--muted); font: var(--text-sm); margin: 0 0 24px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.meta .warn { color: var(--warning); font-weight: 600; }
+.back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; color: var(--link); background: none; border: 0; padding: 4px 0; cursor: pointer; font: var(--text-sm); }
+.section { margin-top: 28px; }
+.section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.section-head h2 { font: var(--text-lg); flex: 1; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }
+.panel-pad { padding: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 16px; }
+.empty { padding: 20px 16px; color: var(--muted); }
+.note { font: var(--text-sm); color: var(--muted); margin: 8px 0 0; }
+
+/* Definition list */
+.dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.dl dt { color: var(--muted); font: var(--text-sm); padding-top: 2px; }
+.dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* Buttons */
+.button, .button-secondary, .button-danger { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 18px; border-radius: var(--r-sm); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.button { background: var(--action); color: var(--on-action); border: 0; }
+.button-danger { background: var(--danger); color: var(--surface); border: 0; }
+.button-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.button:disabled, .button-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+.button:focus-visible, .button-secondary:focus-visible, .button-danger:focus-visible, .link:focus-visible, .back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.link { background: none; border: 0; padding: 0; color: var(--link); font-weight: 600; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: var(--tap); min-height: var(--tap); padding: 0 8px; background: none; border: 0; border-radius: var(--r-sm); color: inherit; cursor: pointer; }
+.icon-button:hover, .icon-button[aria-expanded="true"] { background: var(--hover); }
+.nav .icon-button:hover, .nav .icon-button[aria-expanded="true"] { background: var(--nav-hover); }
+.icon-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.icon-button svg { width: 20px; height: 20px; }
+
+/* Segmented control (square, not pill) */
+.segmented { display: inline-flex; justify-self: start; width: max-content; max-width: 100%; gap: 1px; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; background: var(--border); }
+.segmented button { min-height: 36px; padding: 0 14px; border: 0; background: var(--surface); cursor: pointer; font-weight: 500; }
+.segmented button[aria-pressed="true"] { background: var(--navy); color: var(--white); }
+:root[data-theme="dark"] .segmented button[aria-pressed="true"] { background: var(--action); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .segmented button[aria-pressed="true"] { background: var(--action); } }
+.segmented button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* Tables */
+.table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.table th { font: var(--text-sm); color: var(--muted); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table .col-menu { width: var(--tap); padding: 0 4px; text-align: right; }
+.table-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+@media (max-width: 720px) { .table .col-optional { display: none; } }
+.risk-high, .risk-very_high { color: var(--danger); font-weight: 600; }
+.status-overdue { color: var(--warning); font-weight: 600; }
+.status-done { color: var(--ok); }
+
+/* Menus */
+.menu { position: fixed; z-index: 900; min-width: 200px; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow); }
+.menu-item { display: flex; align-items: center; width: 100%; min-height: var(--tap); padding: 0 16px; background: none; border: 0; text-align: left; cursor: pointer; white-space: nowrap; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--hover); outline: none; }
+.menu-item[aria-current="page"] { font-weight: 700; }
+.menu-item.is-danger { color: var(--danger); }
+.menu-separator { height: 0; margin: 4px 0; border-top: 1px solid var(--border); }
+
+/* Forms */
+.form { display: grid; gap: 18px; }
+.field { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; scroll-margin-top: 80px; }
+.field-label { font: var(--text-sm); padding: 0; }
+.optional { color: var(--muted); font-weight: 400; }
+.field-input { width: 100%; min-height: var(--tap); padding: 8px 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-sm); }
+textarea.field-input { min-height: 110px; resize: vertical; }
+.field-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.field-options { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 2px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); }
+.field-option { display: flex; align-items: center; gap: 8px; min-height: var(--tap); }
+.field-option input { width: 18px; height: 18px; accent-color: var(--action); }
+.field-error { display: none; margin: 0; font: var(--text-sm); color: var(--danger); }
+.field.is-invalid .field-label { color: var(--danger); }
+.field.is-invalid .field-input, .field.is-invalid .field-options { border: 1px solid var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.field.is-invalid .field-error { display: block; }
+.row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 18px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Notices + toasts (top right) */
+.notice-region { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 1000; width: min(320px, calc(100vw - 24px)); display: grid; gap: 8px; pointer-events: none; }
+.notice { pointer-events: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 12px 16px; opacity: 0; transform: translateY(-4px); transition: opacity 200ms ease-out, transform 200ms ease-out; }
+.notice.is-visible { opacity: 1; transform: none; }
+.notice-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: var(--text-sm); color: var(--danger); }
+.notice.toast .notice-head { color: var(--text); font: 600 0.9375rem/1.375rem var(--font); }
+.notice-close { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 4px; font-size: 1.1rem; border-radius: var(--r-sm); }
+.notice-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.notice-link { background: none; border: 0; padding: 3px 0; font: var(--text-sm); color: var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
+.notice-close:focus-visible, .notice-link:focus-visible { outline: 2px solid var(--focus); }
+
+/* Dialogs */
+.dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 48px); padding: 0; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow); }
+.dialog::backdrop { background: var(--scrim); }
+.dialog-form { display: grid; gap: 18px; padding: 20px; }
+.dialog-title { font: var(--text-lg); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dialog-note { font: var(--text-sm); color: var(--muted); margin: 0; }
+
+/* Log */
+.log { list-style: none; margin: 0; padding: 0; }
+.log li { padding: 12px 16px; border-bottom: 1px solid var(--border); display: grid; gap: 4px; }
+.log li:last-child { border-bottom: 0; }
+.log-meta { font: var(--text-sm); color: var(--muted); }
+
+/* Closure reports */
+.report { padding: 16px; border-bottom: 1px solid var(--border); display: grid; gap: 10px; }
+.report:last-child { border-bottom: 0; }
+.report-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.report-head h3 { font: 600 1rem/1.5rem var(--font); }
+
+/* Field operator (phone-width column) */
+.mobile-col { max-width: 440px; margin: 0 auto; }
+.result { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.result:last-child { border-bottom: 0; }
+.done { text-align: center; padding: 40px 16px; display: grid; gap: 8px; justify-items: center; }
+.done svg { width: 48px; height: 48px; color: var(--ok); }
+.done h1 { font: var(--text-xl); }
+.done .ref { font: 600 1.125rem/1.5rem var(--font); font-variant-numeric: tabular-nums; }
+
+/* Research */
+.research { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .research { grid-template-columns: minmax(0, 1fr); } }
+.filters { display: grid; gap: 14px; }
+.map-panel { overflow: hidden; }
+.map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.map-tools .count { flex: 1; font-weight: 600; min-width: 10rem; }
+.map-tools label { display: flex; align-items: center; gap: 6px; font: var(--text-sm); }
+#map { height: 420px; background: var(--map-bg); }
+@media (max-width: 600px) { #map { height: 320px; } }
+#map.is-drawing { cursor: crosshair; touch-action: none; }
+.map-hint { font: var(--text-sm); color: var(--muted); padding: 8px 12px; border-top: 1px solid var(--border); }
+.save-group { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.save-group input { flex: 1 1 12rem; min-height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); }
+
+/* Leaflet, themed */
+.leaflet-container { font: var(--text-sm); background: var(--map-bg); }
+.map-base { fill: var(--map-bg); fill-opacity: 1; stroke: none; }
+.map-district { fill: var(--map-land); fill-opacity: 1; stroke: var(--map-edge); stroke-width: 1; }
+.map-park { fill: var(--map-park); fill-opacity: 1; stroke: none; }
+.map-river { stroke: var(--map-water); stroke-opacity: 1; fill: none; }
+.map-road-edge { stroke: var(--map-road-edge); stroke-opacity: 1; fill: none; }
+.map-road { stroke: var(--map-road); stroke-opacity: 1; fill: none; }
+.map-label { color: var(--map-label); font: 600 0.6875rem/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; text-align: center; }
+.map-pt { fill: var(--pt); fill-opacity: 1; stroke: var(--pt-ring); stroke-width: 2; }
+.map-pt.is-prev { fill: var(--pt-ring); stroke: var(--pt); }
+.map-pt.is-selected { fill: var(--selected); stroke: var(--pt-ring); }
+.map-pt.is-dim { fill-opacity: 0.25; stroke-opacity: 0.4; }
+.map-lasso { stroke: var(--action); stroke-width: 2; fill: var(--action); fill-opacity: 0.08; }
+.leaflet-bar { border: 1px solid var(--border) !important; border-radius: var(--r-sm) !important; box-shadow: none !important; }
+.leaflet-bar a { background: var(--surface); color: var(--text); border-bottom: 1px solid var(--border); }
+.leaflet-bar a:hover { background: var(--hover); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.leaflet-popup-content-wrapper { border-radius: var(--r-md); border: 1px solid var(--border); }
+.leaflet-popup-content { margin: 12px 14px; font: var(--text-sm); }
+.leaflet-popup-content strong { font-weight: 700; display: block; margin-bottom: 2px; font-size: 0.875rem; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.leaflet-tooltip { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-sm); box-shadow: var(--shadow); font: var(--text-sm); }
+.leaflet-tooltip-top:before { border-top-color: var(--surface); }
+
+/* PDF preview */
+.pdf-page { aspect-ratio: 210 / 297; max-width: 100%; width: 340px; margin: 0 auto; background: #FFFFFF; color: #0B2545; border: 1px solid var(--border); padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; font: 400 0.5625rem/1.35 var(--font); }
+.pdf-mark { text-align: center; font-weight: 700; letter-spacing: 0.08em; }
+.pdf-title { font-weight: 700; font-size: 0.8125rem; }
+.pdf-body { flex: 1; display: grid; align-content: start; gap: 6px; }
+.pdf-line { height: 5px; background: #E3E9F0; border-radius: 2px; }
+.pdf-foot { color: #5A6B82; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { .notice { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ------------------------------------------------------------------ helpers */
+const TODAY = '2026-11-30';
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt = (iso) => { if (!iso) return ''; const [y, m, d] = iso.slice(0, 10).split('-'); return `${d} ${MONTHS[+m - 1]} ${y}`; };
+const $ = (s, r = document) => r.querySelector(s);
+let uid = 0;
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;            // static icons only
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; el.append(c.nodeType ? c : String(c)); }
+  return el;
+}
+const ICON = {
+  dots: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1.6" fill="currentColor"/><circle cx="10" cy="10" r="1.6" fill="currentColor"/><circle cx="16" cy="10" r="1.6" fill="currentColor"/></svg>',
+  menu: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',
+  logo: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 7.5A12 12 0 1 0 26.6 21" stroke="#2E6BFF" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M21 11a7 7 0 1 0 1.9 7.6" stroke="#00C2A8" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="25.5" cy="15.5" r="2.6" fill="#FFFFFF"/></svg>',
+  tick: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M15 24.5l6 6 12-13" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  back: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',
+};
+const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const lc = (s) => String(s || '').trim().toLowerCase();
+const hex = (n) => Array.from({ length: n }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+
+/* ------------------------------------------------------------------ reference data */
+const ICD = [
+  ['F10', 'Mental and behavioural disorders due to use of alcohol'], ['F11', 'Mental and behavioural disorders due to use of opioids'],
+  ['F12', 'Mental and behavioural disorders due to use of cannabinoids'], ['F19', 'Mental and behavioural disorders due to multiple drug use'],
+  ['F20', 'Schizophrenia'], ['F23', 'Acute and transient psychotic disorders'], ['F25', 'Schizoaffective disorders'],
+  ['F31', 'Bipolar affective disorder'], ['F32', 'Depressive episode'], ['F33', 'Recurrent depressive disorder'],
+  ['F41', 'Other anxiety disorders'], ['F43', 'Reaction to severe stress, and adjustment disorders'], ['F60', 'Specific personality disorders'],
+  ['F84', 'Pervasive developmental disorders'], ['F90', 'Hyperkinetic disorders'], ['Z03', 'Medical observation and evaluation for suspected diseases and conditions'],
+];
+const icdTitle = (c) => (ICD.find((x) => x[0] === c) || [c, ''])[1];
+const OUTCOMES = { NFA: 'No further action', REF: 'Referred to specialist service', ENG: 'Engaged with support', MOV: 'Moved out of area' };
+const CONCERNS = ['Mental health', 'Substance use', 'Safeguarding', 'Exploitation', 'Other'];
+const RISK = { low: 'Low', medium: 'Medium', high: 'High', very_high: 'Very high' };
+const REF_STATUS = { submitted: 'Submitted', in_triage: 'In triage', accepted: 'Accepted', rejected: 'Rejected' };
+const OPEN_REASON = { initial_referral: 'First referral', reopened_by_referral: 'Reopened by referral', manual_reopen: 'Reopened manually' };
+
+const USERS = {
+  fo:  { id: 'fo',  name: 'Riley Morgan',  role: 'field_operator', label: 'Field operator' },
+  cw:  { id: 'cw',  name: 'Jo Smith',      role: 'case_worker',    label: 'Case worker' },
+  cw2: { id: 'cw2', name: 'Ali Khan',      role: 'case_worker',    label: 'Case worker' },
+  sup: { id: 'sup', name: 'Sam Lee',       role: 'supervisor',     label: 'Supervisor' },
+  con: { id: 'con', name: 'Dr Priya Nair', role: 'consultant',     label: 'Consultant' },
+  res: { id: 'res', name: 'Chris Doyle',   role: 'researcher',     label: 'Researcher' },
+};
+const TEAM = ['cw', 'cw2', 'con', 'sup'];
+const ROLE_USER = { field_operator: 'fo', case_worker: 'cw', supervisor: 'sup', consultant: 'con', researcher: 'res' };
+const uname = (id) => (USERS[id] ? USERS[id].name : 'System');
+
+/* ------------------------------------------------------------------ sample data (fictional) */
+function seed() {
+  const N = {};
+  const nom = (o) => { N[o.id] = Object.assign({ status: 'confirmed', ids: [], aliases: [], addresses: [] }, o); };
+  const addr = (line1, postcode, lat, lng, type = 'current') => ({ type, line1, postcode, lat, lng });
+  nom({ id: 'n101', ref: 'NOM-000101', given: 'Jordan', family: 'Ashworth', dob: '1991-03-12', ids: [{ type: 'PNC ID', value: '2014/0187654T' }], addresses: [addr('14 Canal Street', 'NB1 4QT', 53.4815, -2.2432), addr('22 Ridge View', 'NB4 1TT', 53.4950, -2.2560, 'previous')] });
+  nom({ id: 'n102', ref: 'NOM-000102', given: 'Kerry', family: 'Doyle-Wade', dob: '1984-07-02', ids: [{ type: 'NHS number', value: '485 777 3456' }], addresses: [addr('3 Mill Lane', 'NB2 7HD', 53.4712, -2.2581)] });
+  nom({ id: 'n103', ref: 'NOM-000103', given: 'Tyler', family: 'Brennan', dob: '2003-11-21', ids: [{ type: 'PNC ID', value: '2021/0045123M' }], addresses: [addr('88 Hill Road', 'NB4 2LS', 53.4903, -2.2290), addr('5 Quay Side', 'NB1 3AB', 53.4790, -2.2475, 'previous')] });
+  nom({ id: 'n104', ref: 'NOM-000104', given: 'Amira', family: 'Hassan', dob: '1996-01-30', addresses: [addr('21 East Parade', 'NB3 9PF', 53.4840, -2.2205)] });
+  nom({ id: 'n105', ref: 'NOM-000105', given: 'Callum', family: 'Pierce', dob: '1979-09-09', ids: [{ type: 'PNC ID', value: '1998/0101987C' }], addresses: [addr('40 Weaver Close', 'NB2 6TR', 53.4689, -2.2512)] });
+  nom({ id: 'n106', ref: 'NOM-000106', given: 'Nadia', family: 'Kowalski', dob: '1988-12-15', addresses: [addr('9 Station Approach', 'NB1 1AA', 53.4775, -2.2390)] });
+  nom({ id: 'n107', ref: 'NOM-000107', given: 'Owen', family: 'Gallagher', dob: '2001-04-04', addresses: [addr('17 Orchard Row', 'NB4 5EN', 53.4932, -2.2405)] });
+  nom({ id: 'n108', ref: 'NOM-000108', given: 'Shannon', family: 'Clarke', dob: '1993-06-18', ids: [{ type: 'PNC ID', value: '2012/0099321H' }], addresses: [addr('2 Ferry Wharf', 'NB1 3XD', 53.4760, -2.2520)] });
+  nom({ id: 'n109', ref: 'NOM-000109', given: 'Marcus', family: 'Bell', dob: '1975-02-27', addresses: [addr('66 Long Acre', 'NB3 4GH', 53.4870, -2.2150)] });
+  nom({ id: 'n110', ref: 'NOM-000110', given: 'Leah', family: 'Thornton', dob: '2005-08-08', addresses: [addr('31 Bridge Street', 'NB1 4RS', 53.4805, -2.2465)] });
+  nom({ id: 'n111', ref: 'NOM-000111', given: 'Darren', family: 'Holt', dob: '1982-10-10', ids: [{ type: 'PNC ID', value: '2003/0076540P' }], addresses: [addr('12 Furnace Lane', 'NB2 8JW', 53.4668, -2.2380)] });
+  nom({ id: 'n112', ref: 'NOM-000112', given: 'Imogen', family: 'Rhys', dob: '1999-05-25', aliases: ['Immy Rhys'], addresses: [addr('7 Chapel Walk', 'NB4 3PP', 53.4885, -2.2510)] });
+  // Provisional people from referrals waiting in triage
+  nom({ id: 'n113', ref: 'NOM-000113', given: 'Jordon', family: 'Ashworth', dob: '1991-03-12', status: 'provisional', addresses: [addr('14 Canal St', 'NB1 4QT', 53.4815, -2.2432)] });
+  nom({ id: 'n114', ref: 'NOM-000114', given: 'Ben', family: 'Okafor', dob: '1990-01-14', status: 'provisional', addresses: [addr('4 Tannery Yard', 'NB2 3LD', 53.4725, -2.2300)] });
+
+  const R = [];
+  const ref = (o) => R.push(Object.assign({ channel: 'mobile', submittedBy: 'fo', immediateRisk: 'No', location: '', triageOwner: null, decidedBy: null, decidedAt: null, decisionReason: null, caseId: null, isNew: false }, o));
+  const C = [];
+  const cs = (o) => C.push(Object.assign({ status: 'open', members: [], updates: [], actions: [], risks: [], intel: [], hold: null }, o));
+  const ep = (no, opened, reason, referralRef, closed) => Object.assign({ no, opened, openedBy: 'cw', reason, referralRef }, closed || {});
+  const closedBy = (date, outcome, icd, closureReason) => ({ closed: date, closedBy: 'con', outcome, icd, closureReason });
+  let aid = 0; const act = (title, assignees, due, status = 'open') => ({ id: 'a' + (++aid), title, assignees, due, status });
+
+  // CASE-000041 Jordan Ashworth: closed once, reopened
+  ref({ id: 'r118', ref: 'REF-000118', nominalId: 'n101', status: 'accepted', submittedAt: '2025-01-12', concern: 'Mental health', reason: 'Found in distress near the canal. Says he has stopped taking medication.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2025-01-14', caseId: 'c41' });
+  ref({ id: 'r207', ref: 'REF-000207', nominalId: 'n101', status: 'accepted', submittedAt: '2026-09-30', concern: 'Mental health', reason: 'Neighbour reports he has not left the flat for a week.', immediateRisk: 'Yes', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-10-02', caseId: 'c41' });
+  cs({ id: 'c41', ref: 'CASE-000041', nominalId: 'n101', lead: 'cw', members: ['cw', 'cw2'],
+    episodes: [ep(1, '2025-01-14', 'initial_referral', 'REF-000118', closedBy('2025-06-03', 'ENG', 'F32', 'Engaged with talking therapies. Risk reduced and stable for three months.')), ep(2, '2026-10-02', 'reopened_by_referral', 'REF-000207')],
+    risks: [{ at: '2025-01-15', by: 'cw', referralRef: 'REF-000118', level: 'medium', summary: 'Low mood, no plan.' }, { at: '2026-10-03', by: 'cw', referralRef: 'REF-000207', level: 'high', summary: 'Isolating, not eating, previous episode.' }],
+    intel: [{ at: '2026-10-04', by: 'cw2', source: 'Police', result: 'No new incidents.' }],
+    updates: [
+      { at: '2026-11-27', by: 'cw2', type: 'Contact', body: 'Home visit. Engaging, agreed to see GP.' },
+      { at: '2026-11-20', by: 'cw', type: 'Note', body: 'Strategy meeting arranged with housing and GP surgery.' },
+      { at: '2026-10-02', by: null, type: 'System', body: 'Case reopened from REF-000207.' },
+    ],
+    actions: [act('Contact GP', ['cw', 'cw2'], '2026-12-02'), act('Home visit', ['cw2'], '2026-12-05', 'in_progress'), act('Strategy meeting', ['cw', 'sup'], '2026-12-09'), act('Housing referral', ['cw'], '2026-11-10', 'done')] });
+
+  // CASE-000042 Kerry Doyle-Wade: closed
+  ref({ id: 'r162', ref: 'REF-000162', nominalId: 'n102', status: 'accepted', submittedAt: '2025-11-01', concern: 'Substance use', reason: 'Intoxicated at bus station, repeated calls this month.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2025-11-03', caseId: 'c42' });
+  cs({ id: 'c42', ref: 'CASE-000042', nominalId: 'n102', status: 'closed', lead: 'cw2', members: ['cw2'],
+    episodes: [ep(1, '2025-11-03', 'initial_referral', 'REF-000162', closedBy('2026-05-20', 'REF', 'F10', 'Transferred to the community alcohol team.'))],
+    risks: [{ at: '2025-11-04', by: 'cw2', referralRef: 'REF-000162', level: 'medium', summary: 'Self-neglect, alcohol.' }],
+    updates: [{ at: '2026-05-20', by: null, type: 'System', body: 'Case closed.' }] });
+
+  // CASE-000043 Tyler Brennan
+  ref({ id: 'r189', ref: 'REF-000189', nominalId: 'n103', status: 'accepted', submittedAt: '2026-08-09', concern: 'Exploitation', reason: 'Seen with older males at the quay late at night. Phone with unknown contacts.', immediateRisk: 'Yes', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-08-11', caseId: 'c43' });
+  cs({ id: 'c43', ref: 'CASE-000043', nominalId: 'n103', lead: 'cw', members: ['cw'],
+    episodes: [ep(1, '2026-08-11', 'initial_referral', 'REF-000189')],
+    risks: [{ at: '2026-08-12', by: 'cw', referralRef: 'REF-000189', level: 'high', summary: 'Indicators of criminal exploitation.' }],
+    updates: [{ at: '2026-11-18', by: 'cw', type: 'Decision', body: 'Refer to exploitation panel.' }],
+    actions: [act('Request school records', ['cw'], '2026-11-28'), act('Exploitation panel', ['cw', 'sup'], '2026-12-04')] });
+
+  // CASE-000044 Amira Hassan
+  ref({ id: 'r201', ref: 'REF-000201', nominalId: 'n104', status: 'accepted', channel: 'desktop', submittedBy: 'cw2', submittedAt: '2026-09-12', concern: 'Safeguarding', reason: 'Disclosed threats from a family member.', immediateRisk: 'Yes', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-09-12', caseId: 'c44' });
+  cs({ id: 'c44', ref: 'CASE-000044', nominalId: 'n104', lead: 'cw2', members: ['cw2', 'con'],
+    episodes: [ep(1, '2026-09-12', 'initial_referral', 'REF-000201')],
+    risks: [{ at: '2026-09-12', by: 'cw2', referralRef: 'REF-000201', level: 'very_high', summary: 'Credible threats. Safety plan in place.' }],
+    updates: [{ at: '2026-11-25', by: 'con', type: 'Decision', body: 'Safety plan to be reviewed weekly.' }],
+    actions: [act('Safety plan review', ['cw2', 'con'], '2026-12-01')] });
+
+  // CASE-000045 Callum Pierce: closed
+  ref({ id: 'r071', ref: 'REF-000071', nominalId: 'n105', status: 'accepted', submittedAt: '2024-01-30', concern: 'Mental health', reason: 'Hearing voices, frightened to go home.', decidedBy: 'cw', decidedAt: '2024-02-01', triageOwner: 'cw', caseId: 'c45' });
+  cs({ id: 'c45', ref: 'CASE-000045', nominalId: 'n105', status: 'closed', lead: 'cw', members: ['cw'],
+    episodes: [ep(1, '2024-02-01', 'initial_referral', 'REF-000071', closedBy('2025-11-18', 'REF', 'F20', 'Under the care of the early intervention team.'))],
+    risks: [{ at: '2024-02-02', by: 'cw', referralRef: 'REF-000071', level: 'medium', summary: 'Psychotic symptoms, no harm to others.' }] });
+
+  // CASE-000046 Nadia Kowalski
+  ref({ id: 'r214', ref: 'REF-000214', nominalId: 'n106', status: 'accepted', submittedAt: '2026-10-20', concern: 'Mental health', reason: 'Panic attacks at the station. Asked for help.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-10-21', caseId: 'c46' });
+  cs({ id: 'c46', ref: 'CASE-000046', nominalId: 'n106', lead: 'cw', members: ['cw'],
+    episodes: [ep(1, '2026-10-21', 'initial_referral', 'REF-000214')],
+    risks: [{ at: '2026-10-22', by: 'cw', referralRef: 'REF-000214', level: 'low', summary: 'Anxiety. Good support network.' }],
+    actions: [act('Signpost to talking therapies', ['cw'], '2026-12-03')] });
+
+  // CASE-000047 Owen Gallagher: closed + a rejected referral
+  ref({ id: 'r140', ref: 'REF-000140', nominalId: 'n107', status: 'accepted', submittedAt: '2025-09-08', concern: 'Mental health', reason: 'Recent bereavement, not coping.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2025-09-10', caseId: 'c47' });
+  ref({ id: 'r199', ref: 'REF-000199', nominalId: 'n107', status: 'rejected', submittedAt: '2026-08-29', concern: 'Other', reason: 'Noise complaint.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-09-01', decisionReason: 'Not within service criteria.' });
+  cs({ id: 'c47', ref: 'CASE-000047', nominalId: 'n107', status: 'closed', lead: 'cw2', members: ['cw2'],
+    episodes: [ep(1, '2025-09-10', 'initial_referral', 'REF-000140', closedBy('2026-02-11', 'ENG', 'F43', 'Completed bereavement support. No ongoing concerns.'))],
+    risks: [{ at: '2025-09-11', by: 'cw2', referralRef: 'REF-000140', level: 'low', summary: 'Grief reaction.' }] });
+
+  // CASE-000048 Shannon Clarke
+  ref({ id: 'r220', ref: 'REF-000220', nominalId: 'n108', status: 'accepted', submittedAt: '2026-11-04', concern: 'Substance use', reason: 'Overdose last weekend. Discharged from A&E.', immediateRisk: 'Yes', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-11-05', caseId: 'c48' });
+  cs({ id: 'c48', ref: 'CASE-000048', nominalId: 'n108', lead: 'cw2', members: ['cw2'],
+    episodes: [ep(1, '2026-11-05', 'initial_referral', 'REF-000220')],
+    risks: [{ at: '2026-11-05', by: 'cw2', referralRef: 'REF-000220', level: 'medium', summary: 'Recent overdose, now engaging.' }],
+    actions: [act('Drug service appointment', ['cw2'], '2026-12-06', 'in_progress')] });
+
+  // CASE-000049 Marcus Bell: closed
+  ref({ id: 'r031', ref: 'REF-000031', nominalId: 'n109', status: 'accepted', submittedAt: '2023-11-29', concern: 'Mental health', reason: 'Constant worry, unable to work.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2023-12-01', caseId: 'c49' });
+  cs({ id: 'c49', ref: 'CASE-000049', nominalId: 'n109', status: 'closed', lead: 'cw', members: ['cw'],
+    episodes: [ep(1, '2023-12-01', 'initial_referral', 'REF-000031', closedBy('2024-08-22', 'NFA', 'F41', 'Symptoms resolved with GP support.'))],
+    risks: [{ at: '2023-12-02', by: 'cw', referralRef: 'REF-000031', level: 'low', summary: 'Anxiety.' }] });
+
+  // CASE-000050 Leah Thornton
+  ref({ id: 'r226', ref: 'REF-000226', nominalId: 'n110', status: 'accepted', submittedAt: '2026-11-17', concern: 'Exploitation', reason: 'Missing from home twice this month.', immediateRisk: 'Yes', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-11-18', caseId: 'c50' });
+  cs({ id: 'c50', ref: 'CASE-000050', nominalId: 'n110', lead: 'cw', members: ['cw', 'sup'],
+    episodes: [ep(1, '2026-11-18', 'initial_referral', 'REF-000226')],
+    risks: [{ at: '2026-11-18', by: 'cw', referralRef: 'REF-000226', level: 'high', summary: 'Missing episodes, older associates.' }],
+    actions: [act('Return home interview', ['cw'], '2026-12-01')] });
+
+  // CASE-000051 Darren Holt: closed, on retention hold
+  ref({ id: 'r170', ref: 'REF-000170', nominalId: 'n111', status: 'accepted', submittedAt: '2026-01-08', concern: 'Mental health', reason: 'Threatened self-harm at the job centre.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-01-10', caseId: 'c51' });
+  cs({ id: 'c51', ref: 'CASE-000051', nominalId: 'n111', status: 'closed', lead: 'cw', members: ['cw'],
+    episodes: [ep(1, '2026-01-10', 'initial_referral', 'REF-000170', closedBy('2026-08-30', 'NFA', 'F32', 'Stable for four months. Discharged to GP.'))],
+    risks: [{ at: '2026-01-11', by: 'cw', referralRef: 'REF-000170', level: 'high', summary: 'Self-harm threats.' }],
+    hold: { reason: 'Open request FOI-2026-0042', by: 'sup', at: '2026-11-02' } });
+
+  // CASE-000052 Imogen Rhys: reopened
+  ref({ id: 'r090', ref: 'REF-000090', nominalId: 'n112', status: 'accepted', submittedAt: '2024-03-29', concern: 'Mental health', reason: 'Low mood after leaving university.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2024-04-01', caseId: 'c52' });
+  ref({ id: 'r228', ref: 'REF-000228', nominalId: 'n112', status: 'accepted', submittedAt: '2026-11-21', concern: 'Mental health', reason: 'Recurrence of low mood, GP concerned.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-11-22', caseId: 'c52' });
+  cs({ id: 'c52', ref: 'CASE-000052', nominalId: 'n112', lead: 'cw2', members: ['cw2'],
+    episodes: [ep(1, '2024-04-01', 'initial_referral', 'REF-000090', closedBy('2024-10-15', 'ENG', 'F33', 'Responded well to treatment.')), ep(2, '2026-11-22', 'reopened_by_referral', 'REF-000228')],
+    risks: [{ at: '2026-11-22', by: 'cw2', referralRef: 'REF-000228', level: 'medium', summary: 'Recurrent depression.' }],
+    actions: [act('Joint visit with GP', ['cw2', 'con'], '2026-12-08')] });
+
+  // Waiting for triage
+  ref({ id: 'r231', ref: 'REF-000231', nominalId: 'n113', status: 'submitted', submittedAt: '2026-11-29', isNew: true, concern: 'Mental health', reason: 'Sitting on the bridge parapet. Talked down, says he is struggling again.', immediateRisk: 'Yes', location: 'Canal bridge, Bridge Street' });
+  ref({ id: 'r232', ref: 'REF-000232', nominalId: 'n102', status: 'submitted', submittedAt: '2026-11-29', concern: 'Substance use', reason: 'Found intoxicated in Mill Lane, minor head injury.', location: 'Mill Lane' });
+  ref({ id: 'r233', ref: 'REF-000233', nominalId: 'n114', status: 'submitted', submittedAt: '2026-11-30', isNew: true, concern: 'Safeguarding', reason: 'Living in an unheated unit at the yard. Says he owes money to the landlord.', location: 'Tannery Yard' });
+
+  return {
+    N, R, C,
+    exports: [{ ref: 'EXP-000006', requestRef: 'FOI-2026-0042', basis: 'FOI', scope: 'Case', target: 'CASE-000051', by: 'sup', at: '2026-11-03', status: 'Ready', pages: 12, sha: hex(64), downloads: 1, reason: 'FOI disclosure request' }],
+    groups: [],
+    counters: { NOM: 115, REF: 234, CASE: 53, EXP: 7 },
+  };
+}
+
+let D = seed();
+const S = { role: 'case_worker', view: 'workfile', params: {}, fo: { step: 'search' }, research: { mode: 'referrals', area: null, includePrev: false, drawing: false, filters: {} }, cases: 'open' };
+const me = () => USERS[ROLE_USER[S.role]];
+const next = (k) => `${k}-${String(D.counters[k]++).padStart(6, '0')}`;
+const caseOf = (nid) => D.C.find((c) => c.nominalId === nid);
+const caseById = (id) => D.C.find((c) => c.id === id);
+const nameOf = (n) => `${n.given} ${n.family}`;
+const currentAddr = (n) => n.addresses.find((a) => a.type === 'current');
+const isTeam = () => ['case_worker', 'supervisor', 'consultant'].includes(S.role);
+const canRead = () => isTeam() || S.role === 'researcher';
+const lastClosure = (c) => (c ? [...c.episodes].reverse().find((e) => e.closed) : null);
+const riskFor = (r) => { const c = r.caseId && caseById(r.caseId); const x = c && c.risks.find((k) => k.referralRef === r.ref); return x ? x.level : null; };
+
+/* ------------------------------------------------------------------ notices & toasts */
+function region() {
+  const host = document.querySelector('dialog[open]') || document.body;
+  let r = [...host.children].find((c) => c.classList && c.classList.contains('notice-region'));
+  if (!r) { r = h('div', { class: 'notice-region', 'aria-live': 'polite' }); host.append(r); }
+  return r;
+}
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function showNote(el, ms) {
+  region().append(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-visible')));
+  let t = setTimeout(() => dismiss(el), ms);
+  el.addEventListener('mouseenter', () => clearTimeout(t));
+  el.addEventListener('focusin', () => clearTimeout(t));
+  el.addEventListener('mouseleave', () => { t = setTimeout(() => dismiss(el), ms); });
+  return el;
+}
+function dismiss(el) { if (!el.isConnected) return; el.classList.remove('is-visible'); setTimeout(() => el.remove(), reduced() ? 0 : 220); }
+function toast(text) {
+  const el = h('div', { class: 'notice toast', role: 'status' }, h('div', { class: 'notice-head' }, h('span', null, text), h('button', { class: 'notice-close', type: 'button', 'aria-label': 'Close', onclick: () => dismiss(el) }, '×')));
+  showNote(el, 3500);
+}
+
+/* ------------------------------------------------------------------ required-field validation (Orbit pattern) */
+let missingNotice = null;
+function controlsOf(f) { return [...f.querySelectorAll('input, select, textarea')].filter((c) => !c.disabled); }
+function isMissing(f) {
+  const cs = controlsOf(f); const req = cs.filter((c) => c.required);
+  if (!req.length) return false;
+  if (req.some((c) => c.type === 'radio' || c.type === 'checkbox')) return !cs.some((c) => c.checked);
+  return req.some((c) => c.value.trim() === '');
+}
+function markInvalid(f) {
+  f.classList.add('is-invalid');
+  let e = f.querySelector('.field-error');
+  if (!e) { e = h('p', { class: 'field-error', id: 'err' + (++uid) }, 'Required'); f.append(e); }
+  controlsOf(f).forEach((c) => { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', e.id); });
+}
+function clearInvalid(f) { f.classList.remove('is-invalid'); controlsOf(f).forEach((c) => c.removeAttribute('aria-invalid')); }
+function goTo(f) { const t = controlsOf(f)[0] || f; f.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); t.focus({ preventScroll: true }); }
+function attachValidation(form, onValid) {
+  form.noValidate = true;
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const missing = [...form.querySelectorAll('.field')].filter(isMissing);
+    form.querySelectorAll('.field.is-invalid').forEach(clearInvalid);
+    if (missingNotice) { dismiss(missingNotice); missingNotice = null; }
+    if (!missing.length) { onValid(form); return; }
+    missing.forEach(markInvalid);
+    goTo(missing[0]);
+    const list = h('ul', { class: 'notice-list' }, missing.map((f) => h('li', { 'data-for': f.dataset.key }, h('button', { type: 'button', class: 'notice-link', onclick: () => goTo(f) }, (f.querySelector('.field-label').firstChild.textContent || '').trim()))));
+    const el = h('div', { class: 'notice', role: 'alert' }, h('div', { class: 'notice-head' }, h('span', null, 'Missing fields'), h('button', { class: 'notice-close', type: 'button', 'aria-label': 'Close', onclick: () => dismiss(el) }, '×')), list);
+    missingNotice = showNote(el, 6000);
+  });
+  const recheck = (ev) => {
+    const f = ev.target.closest('.field');
+    if (f && f.classList.contains('is-invalid') && !isMissing(f)) {
+      clearInvalid(f);
+      if (missingNotice) {
+        const li = missingNotice.querySelector(`li[data-for="${f.dataset.key}"]`);
+        if (li) li.remove();
+        if (!missingNotice.querySelector('li')) { dismiss(missingNotice); missingNotice = null; }
+      }
+    }
+  };
+  form.addEventListener('input', recheck); form.addEventListener('change', recheck);
+}
+
+/* ------------------------------------------------------------------ fields */
+function field(o) {
+  const id = 'f-' + o.id; const req = o.required !== false;
+  const label = (tag, attrs) => h(tag, Object.assign({ class: 'field-label' }, attrs), o.label, !req ? h('span', { class: 'optional' }, ' (optional)') : null);
+  if (o.type === 'radio' || o.type === 'checkbox') {
+    return h('fieldset', { class: 'field', 'data-key': o.id }, label('legend'),
+      h('div', { class: 'field-options' }, o.options.map((opt, i) => {
+        const [v, l] = Array.isArray(opt) ? opt : [opt, opt];
+        return h('label', { class: 'field-option' }, h('input', { type: o.type, name: o.id, value: v, required: req && (o.type === 'checkbox' || i === 0), checked: o.checked && o.checked.includes(v) }), l);
+      })));
+  }
+  let control;
+  if (o.type === 'select') control = h('select', { class: 'field-input', id, name: o.id, required: req }, h('option', { value: '' }, 'Choose'), o.options.map((opt) => { const [v, l] = Array.isArray(opt) ? opt : [opt, opt]; return h('option', { value: v, selected: o.value === v }, l); }));
+  else if (o.type === 'textarea') control = h('textarea', { class: 'field-input', id, name: o.id, required: req, rows: 4 });
+  else control = h('input', { class: 'field-input', id, name: o.id, type: o.type || 'text', required: req, value: o.value, autocomplete: 'off', accept: o.accept, multiple: o.multiple });
+  if (o.value && o.type === 'textarea') control.value = o.value;
+  return h('div', { class: 'field', 'data-key': o.id }, label('label', { for: id }), control);
+}
+const val = (form, k) => { const v = new FormData(form).get(k); return v == null ? '' : String(v).trim(); };
+
+/* ------------------------------------------------------------------ menus (⋯ and ☰) */
+let openMenu = null;
+function positionMenu(btn, ul) {
+  const vw = document.documentElement.clientWidth, vh = innerHeight, b = btn.getBoundingClientRect();
+  ul.style.left = '0px'; ul.style.top = '0px';
+  const m = ul.getBoundingClientRect();
+  let left = b.right - m.width; if (left < 8) left = b.left; left = Math.min(Math.max(left, 8), vw - m.width - 8);
+  let top = b.bottom + 4; if (top + m.height > vh - 8 && b.top - 4 - m.height >= 8) top = b.top - 4 - m.height;
+  top = Math.max(8, Math.min(top, vh - m.height - 8));
+  ul.style.left = Math.round(left) + 'px'; ul.style.top = Math.round(top) + 'px';
+}
+function closeMenu(returnFocus = true) {
+  if (!openMenu) return; const { btn, ul } = openMenu; openMenu = null;
+  ul.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (returnFocus && btn.isConnected) btn.focus();
+}
+function wireMenu(btn, ul) {
+  const items = () => [...ul.querySelectorAll('[role="menuitem"]')];
+  const open = (focusIdx) => { if (openMenu) closeMenu(false); ul.hidden = false; positionMenu(btn, ul); btn.setAttribute('aria-expanded', 'true'); openMenu = { btn, ul }; if (focusIdx != null) { const l = items(); l[(focusIdx + l.length) % l.length].focus(); } };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); if (openMenu && openMenu.ul === ul) closeMenu(); else open(e.detail === 0 ? 0 : null); });
+  btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); open(0); } if (e.key === 'ArrowUp') { e.preventDefault(); open(-1); } });
+  ul.addEventListener('keydown', (e) => {
+    const l = items(), i = l.indexOf(document.activeElement);
+    const mv = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[e.key];
+    if (mv !== undefined) { e.preventDefault(); l[(mv + l.length) % l.length].focus(); }
+    else if (e.key === 'Tab') closeMenu(false);
+  });
+}
+function menu(items, label) {
+  items = items.filter(Boolean);
+  if (!items.some((i) => !i.sep)) return null;
+  const id = 'menu' + (++uid);
+  const btn = h('button', { class: 'icon-button', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': id, 'aria-label': label, html: ICON.dots });
+  const ul = h('ul', { class: 'menu', id, role: 'menu', 'aria-label': label, hidden: true },
+    items.map((it) => it.sep ? h('li', { role: 'separator', class: 'menu-separator' })
+      : h('li', { role: 'none' }, h('button', { class: 'menu-item' + (it.danger ? ' is-danger' : ''), role: 'menuitem', type: 'button', onclick: () => { closeMenu(false); it.onClick(); } }, it.label))));
+  wireMenu(btn, ul);
+  return h('span', null, btn, ul);
+}
+document.addEventListener('click', (e) => { if (openMenu && !openMenu.ul.contains(e.target)) closeMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openMenu) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }, true);
+addEventListener('resize', () => openMenu && positionMenu(openMenu.btn, openMenu.ul));
+addEventListener('scroll', () => { if (!openMenu) return; const b = openMenu.btn.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) closeMenu(false); else positionMenu(openMenu.btn, openMenu.ul); }, true);
+
+/* ------------------------------------------------------------------ dialogs */
+function dialog(title, fields, { submit = 'Save', danger = false, note, onSubmit, content }) {
+  const tid = 'dlg' + (++uid);
+  const dlg = h('dialog', { class: 'dialog', 'aria-labelledby': tid });
+  const close = () => { dlg.close(); };
+  const form = h('form', { class: 'dialog-form' },
+    h('h2', { class: 'dialog-title', id: tid }, title),
+    content || null,
+    fields && fields.length ? h('div', { class: 'form' }, fields) : null,
+    note ? h('p', { class: 'dialog-note' }, note) : null,
+    h('div', { class: 'dialog-actions' },
+      h('button', { type: 'button', class: 'button-secondary', onclick: close }, onSubmit ? 'Cancel' : 'Close'),
+      onSubmit ? h('button', { type: 'submit', class: danger ? 'button-danger' : 'button' }, submit) : null));
+  if (onSubmit) attachValidation(form, (f) => { close(); onSubmit(f); });   // close first so toasts land on the page
+  else form.addEventListener('submit', (e) => e.preventDefault());
+  dlg.append(form); document.body.append(dlg);
+  dlg.addEventListener('close', () => { if (missingNotice && dlg.contains(missingNotice)) missingNotice = null; dlg.remove(); });
+  dlg.showModal();
+}
+
+/* ------------------------------------------------------------------ layout */
+const NAV = {
+  field_operator: [['fo', 'New referral']],
+  case_worker: [['workfile', 'Work file'], ['referrals', 'Referrals'], ['cases', 'Cases'], ['nominals', 'Nominals']],
+  supervisor: [['workfile', 'Work file'], ['team', 'Team'], ['referrals', 'Referrals'], ['cases', 'Cases'], ['nominals', 'Nominals'], ['exports', 'Exports']],
+  consultant: [['workfile', 'Work file'], ['referrals', 'Referrals'], ['cases', 'Cases'], ['nominals', 'Nominals']],
+  researcher: [['research', 'Research'], ['cases', 'Cases']],
+};
+const SECTION_OF = { case: 'cases', referral: 'referrals', member: 'team' };
+function go(view, params = {}) { S.view = view; S.params = params; render(); scrollTo(0, 0); const t = $('main h1'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } }
+
+function protoBar() {
+  const sel = h('select', { id: 'role', onchange: (e) => { S.role = e.target.value; S.fo = { step: 'search' }; S.view = NAV[S.role][0][0]; S.params = {}; render(); } },
+    Object.entries(ROLE_USER).map(([role, u]) => h('option', { value: role, selected: S.role === role }, `${USERS[u].label} · ${USERS[u].name}`)));
+  return h('div', { class: 'proto gutter' }, h('div', { class: 'wrap' },
+    h('span', { class: 'proto-label' }, h('strong', null, 'Prototype'), ' · fictional people and places'),
+    h('label', { for: 'role' }, 'View as', sel),
+    h('button', { class: 'button-secondary', type: 'button', style: 'min-height:36px', onclick: () => { D = seed(); S.fo = { step: 'search' }; S.research = { mode: 'referrals', area: null, includePrev: false, drawing: false, filters: {} }; go(NAV[S.role][0][0]); toast('Demo reset'); } }, 'Reset')));
+}
+let navObserver = null;
+function navBar() {
+  const items = NAV[S.role]; const active = SECTION_OF[S.view] || S.view;
+  const link = (v, l, cls) => h('button', { class: cls, type: 'button', 'aria-current': active === v ? 'page' : null, onclick: () => go(v) }, l);
+  const ul = h('ul', { class: 'nav-links' }, items.map(([v, l]) => h('li', null, link(v, l, 'nav-link'))));
+  const mid = 'navmenu' + (++uid);
+  const mbtn = h('button', { class: 'icon-button', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': mid, html: ICON.menu + '<span>Menu</span>' });
+  const mul = h('ul', { class: 'menu', id: mid, role: 'menu', 'aria-label': 'Main', hidden: true },
+    items.map(([v, l]) => h('li', { role: 'none' }, h('button', { class: 'menu-item', role: 'menuitem', type: 'button', 'aria-current': active === v ? 'page' : null, onclick: () => { closeMenu(false); go(v); } }, l))));
+  wireMenu(mbtn, mul);
+  const nav = h('nav', { class: 'nav gutter', 'aria-label': 'Main' }, h('div', { class: 'wrap' },
+    h('button', { class: 'brand', type: 'button', 'aria-label': 'Orbit home', onclick: () => go(items[0][0]), html: ICON.logo + '<span>ORBIT</span>' }),
+    ul, h('span', { class: 'nav-user' }, me().name), h('div', { class: 'nav-menu' }, mbtn, mul)));
+  if (navObserver) navObserver.disconnect();
+  navObserver = new ResizeObserver(() => { nav.classList.remove('is-collapsed'); const over = ul.scrollWidth > ul.clientWidth + 1; nav.classList.toggle('is-collapsed', over); });
+  requestAnimationFrame(() => navObserver.observe(nav));
+  return nav;
+}
+function render() {
+  closeMenu(false);
+  if (S.map && S.view !== 'research') { S.map.remove(); S.map = null; }
+  const views = { fo: viewFieldOp, workfile: viewWorkfile, team: viewTeam, member: viewWorkfile, referrals: viewReferrals, referral: viewReferral, cases: viewCases, case: viewCase, nominals: viewNominals, exports: viewExports, research: viewResearch };
+  const allowed = NAV[S.role].map((x) => x[0]).concat(S.role === 'field_operator' ? [] : ['case', 'referral', 'member']);
+  if (!allowed.includes(S.view)) S.view = NAV[S.role][0][0];
+  const main = h('main', { id: 'main', class: 'gutter' }, h('div', { class: 'wrap' }, views[S.view]()));
+  $('#app').replaceChildren(h('header', null, protoBar(), navBar()), main);
+  if (S.view === 'research') initMap();
+}
+const head = (title, actions, back) => [back ? h('button', { class: 'back', type: 'button', onclick: back[1], html: ICON.back + `<span>${back[0]}</span>` }) : null, h('div', { class: 'page-head' }, h('h1', null, title), actions ? h('div', { class: 'page-actions' }, actions) : null)];
+const meta = (...parts) => h('p', { class: 'meta' }, parts.filter(Boolean).map((p) => h('span', p.warn ? { class: 'warn' } : null, p.text || p)));
+const section = (title, body, actions) => h('section', { class: 'section', 'aria-label': title }, h('div', { class: 'section-head' }, h('h2', null, title), actions || null), body);
+function table(cols, rows, empty) {
+  if (!rows.length) return h('div', { class: 'table-panel' }, h('p', { class: 'empty' }, empty));
+  return h('div', { class: 'table-panel' }, h('table', { class: 'table' },
+    h('thead', null, h('tr', null, cols.map((c) => h('th', { class: c.cls || null, scope: 'col' }, c.label ? c.label : h('span', { class: 'visually-hidden' }, c.sr || ''))))),
+    h('tbody', null, rows.map((r) => h('tr', null, r.map((cell, i) => h('td', { class: cols[i].cls || null }, cell)))))));
+}
+const linkBtn = (text, fn, label) => h('button', { class: 'link', type: 'button', onclick: fn, 'aria-label': label || null }, text);
+const statusText = (s, due) => { const overdue = due && due < TODAY && s !== 'done'; return h('span', { class: overdue ? 'status-overdue' : s === 'done' ? 'status-done' : null }, overdue ? 'Overdue' : { open: 'Open', in_progress: 'In progress', done: 'Done', blocked: 'Blocked' }[s] || s); };
+const riskText = (lvl) => lvl ? h('span', { class: 'risk-' + lvl }, RISK[lvl]) : h('span', { class: 'muted' }, '—');
+
+/* ------------------------------------------------------------------ field operator */
+function viewFieldOp() {
+  const st = S.fo;
+  if (st.step === 'done') {
+    return h('div', { class: 'mobile-col' }, h('div', { class: 'panel done' }, h('span', { html: ICON.tick }), h('h1', null, 'Referral submitted'), h('p', { class: 'ref' }, st.ref),
+      h('button', { class: 'button', type: 'button', onclick: () => { S.fo = { step: 'search' }; go('fo'); } }, 'New referral')),
+      h('p', { class: 'note', style: 'text-align:center' }, 'Field operators keep no record of submissions.'));
+  }
+  if (st.step === 'form') return h('div', { class: 'mobile-col' }, foForm());
+  // search
+  const form = h('form', { class: 'form panel panel-pad', 'aria-label': 'Find person' },
+    h('div', { class: 'row-2' }, field({ id: 'idtype', label: 'Identifier', type: 'select', required: false, options: ['PNC ID', 'NHS number', 'Local reference'] }), field({ id: 'idval', label: 'Number', required: false })),
+    field({ id: 'given', label: 'Given name', required: false }), field({ id: 'family', label: 'Family name', required: false }),
+    field({ id: 'dob', label: 'Date of birth', type: 'date', required: false }),
+    h('div', { class: 'form-actions' }, h('button', { class: 'button', type: 'submit' }, 'Search'), h('button', { class: 'button-secondary', type: 'button', onclick: () => { S.fo = { step: 'form', nominalId: null }; render(); } }, 'New person')));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = { t: val(form, 'idtype'), v: norm(val(form, 'idval')), g: lc(val(form, 'given')), f: lc(val(form, 'family')), d: val(form, 'dob') };
+    if (!q.v && !q.g && !q.f && !q.d) { toast('Enter at least one detail'); return; }
+    st.results = Object.values(D.N).filter((n) => n.status === 'confirmed'
+      && (!q.v || n.ids.some((i) => norm(i.value) === q.v && (!q.t || i.type === q.t)))
+      && (!q.g || lc(n.given) === q.g) && (!q.f || lc(n.family) === q.f) && (!q.d || n.dob === q.d)).slice(0, 10);
+    st.searched = true; render();
+  });
+  const results = st.searched ? h('section', { class: 'section', 'aria-label': 'Results' },
+    h('div', { class: 'section-head' }, h('h2', null, st.results.length ? `${st.results.length} found` : 'No match')),
+    st.results.length ? h('div', { class: 'panel' }, st.results.map((n) => h('div', { class: 'result' }, h('div', null, h('div', { style: 'font-weight:600' }, nameOf(n)), h('div', { class: 'muted num' }, `${fmt(n.dob)} · ${n.ref}`)), h('button', { class: 'button-secondary', type: 'button', onclick: () => { S.fo = { step: 'form', nominalId: n.id }; render(); } }, 'Select'))))
+      : h('p', { class: 'note' }, 'Exact matches only. Submit as a new person if they are not found.')) : null;
+  return h('div', { class: 'mobile-col' }, head('New referral'), h('p', { class: 'meta' }, 'Find the person first'), form, results,
+    h('p', { class: 'note' }, 'Try PNC ID 2014/0187654T, or family name Hassan.'));
+}
+function foForm() {
+  const st = S.fo; const n = st.nominalId && D.N[st.nominalId];
+  const who = n ? h('div', { class: 'panel panel-pad', style: 'display:flex;justify-content:space-between;align-items:center;gap:12px' },
+    h('div', null, h('div', { style: 'font-weight:600' }, nameOf(n)), h('div', { class: 'muted num' }, `${fmt(n.dob)} · ${n.ref}`)),
+    linkBtn('Change', () => { S.fo = { step: 'search' }; render(); }))
+    : h('div', { class: 'form panel panel-pad' }, h('h2', { style: 'font:var(--text-lg)' }, 'New person'),
+      h('div', { class: 'row-2' }, field({ id: 'ngiven', label: 'Given name' }), field({ id: 'nfamily', label: 'Family name' })),
+      field({ id: 'ndob', label: 'Date of birth', type: 'date' }),
+      field({ id: 'naddr', label: 'Address', required: false }), field({ id: 'npost', label: 'Postcode', required: false }));
+  const form = h('form', { class: 'form', 'aria-label': 'Referral' }, who,
+    h('div', { class: 'form panel panel-pad' },
+      field({ id: 'concern', label: 'Concern', type: 'select', options: CONCERNS }),
+      field({ id: 'reason', label: 'Reason for referral', type: 'textarea' }),
+      field({ id: 'risk', label: 'Immediate risk', type: 'radio', options: ['Yes', 'No'] }),
+      field({ id: 'location', label: 'Location', required: false }),
+      field({ id: 'photos', label: 'Photos', type: 'file', required: false, accept: 'image/*', multiple: true })),
+    h('p', { class: 'note' }, 'Form fields are placeholders until the final form is supplied.'),
+    h('div', { class: 'form-actions' }, h('button', { class: 'button', type: 'submit', style: 'flex:1' }, 'Submit')));
+  attachValidation(form, (f) => {
+    let nid = st.nominalId;
+    if (!nid) {
+      nid = 'n' + (++uid) + 'x';
+      D.N[nid] = { id: nid, ref: next('NOM'), given: val(f, 'ngiven'), family: val(f, 'nfamily'), dob: val(f, 'ndob'), status: 'provisional', ids: [], aliases: [], addresses: val(f, 'naddr') ? [{ type: 'current', line1: val(f, 'naddr'), postcode: val(f, 'npost').toUpperCase(), lat: 53.4745 + Math.random() * 0.012, lng: -2.255 + Math.random() * 0.03 }] : [] };
+    }
+    const r = { id: 'r' + (++uid), ref: next('REF'), nominalId: nid, status: 'submitted', channel: 'mobile', submittedBy: 'fo', submittedAt: TODAY, isNew: !st.nominalId, concern: val(f, 'concern'), reason: val(f, 'reason'), immediateRisk: val(f, 'risk'), location: val(f, 'location'), triageOwner: null, caseId: null };
+    D.R.push(r);
+    S.fo = { step: 'done', ref: r.ref }; go('fo');
+  });
+  return [head('New referral', null, ['Back', () => { S.fo = { step: 'search' }; render(); }]), form];
+}
+
+/* ------------------------------------------------------------------ work file + team */
+function workfileFor(uidv) {
+  const cases = D.C.filter((c) => c.status === 'open' && (c.lead === uidv || c.members.includes(uidv)));
+  const acts = D.C.flatMap((c) => c.actions.filter((a) => a.assignees.includes(uidv) && a.status !== 'done').map((a) => ({ a, c })));
+  const refs = D.R.filter((r) => r.triageOwner === uidv && ['submitted', 'in_triage'].includes(r.status));
+  return [
+    section(`Open cases (${cases.length})`, table([{ label: 'Case' }, { label: 'Person' }, { label: 'Role', cls: 'col-optional' }, { label: 'Opened', cls: 'col-optional' }],
+      cases.map((c) => { const n = D.N[c.nominalId]; const e = c.episodes[c.episodes.length - 1]; return [linkBtn(c.ref, () => go('case', { id: c.id })), nameOf(n), c.lead === uidv ? 'Lead' : 'Member', h('span', { class: 'num' }, fmt(e.opened))]; }), 'No open cases')),
+    section(`Actions (${acts.length})`, table([{ label: 'Action' }, { label: 'Case' }, { label: 'Due', cls: 'col-optional' }, { label: 'Status' }],
+      acts.sort((x, y) => x.a.due.localeCompare(y.a.due)).map(({ a, c }) => [a.title, linkBtn(c.ref, () => go('case', { id: c.id })), h('span', { class: 'num' }, fmt(a.due)), statusText(a.status, a.due)]), 'No actions')),
+    section(`Referrals (${refs.length})`, table([{ label: 'Referral' }, { label: 'Person' }, { label: 'Status' }],
+      refs.map((r) => [linkBtn(r.ref, () => go('referral', { id: r.id })), nameOf(D.N[r.nominalId]), REF_STATUS[r.status]]), 'No referrals in triage')),
+  ];
+}
+function viewWorkfile() {
+  if (S.view === 'member') { const u = USERS[S.params.id]; return [head(`${u.name} · work file`, null, ['Team', () => go('team')]), meta(u.label), workfileFor(u.id)]; }
+  return [head('Work file'), meta(me().name), workfileFor(me().id)];
+}
+function viewTeam() {
+  const rows = TEAM.filter((id) => id !== me().id).map((id) => { const u = USERS[id];
+    const oc = D.C.filter((c) => c.status === 'open' && (c.lead === id || c.members.includes(id))).length;
+    const oa = D.C.flatMap((c) => c.actions).filter((a) => a.assignees.includes(id) && a.status !== 'done');
+    const od = oa.filter((a) => a.due < TODAY).length;
+    return [linkBtn(u.name, () => go('member', { id })), u.label, h('span', { class: 'num' }, oc), h('span', { class: 'num' }, oa.length), od ? h('span', { class: 'status-overdue num' }, od) : h('span', { class: 'num muted' }, '0')]; });
+  return [head('Team'), meta('Case Management'), table([{ label: 'Name' }, { label: 'Role', cls: 'col-optional' }, { label: 'Open cases' }, { label: 'Actions', cls: 'col-optional' }, { label: 'Overdue' }], rows, 'No team members')];
+}
+
+/* ------------------------------------------------------------------ referrals */
+function viewReferrals() {
+  const tab = S.params.tab || 'triage';
+  const list = D.R.filter((r) => tab === 'triage' ? ['submitted', 'in_triage'].includes(r.status) : ['accepted', 'rejected'].includes(r.status))
+    .sort((a, b) => (b.submittedAt + b.ref).localeCompare(a.submittedAt + a.ref)).slice(0, tab === 'triage' ? 99 : 20);
+  const seg = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Show' },
+    h('button', { type: 'button', 'aria-pressed': String(tab === 'triage'), onclick: () => go('referrals', { tab: 'triage' }) }, 'To triage'),
+    h('button', { type: 'button', 'aria-pressed': String(tab === 'decided'), onclick: () => go('referrals', { tab: 'decided' }) }, 'Decided'));
+  return [head('Referrals'), h('div', { style: 'margin:8px 0 16px' }, seg),
+    table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Person' }, { label: 'Concern', cls: 'col-optional' }, { label: 'Status' }],
+      list.map((r) => { const n = D.N[r.nominalId]; return [linkBtn(r.ref, () => go('referral', { id: r.id })), h('span', { class: 'num' }, fmt(r.submittedAt)), [nameOf(n), n.status === 'provisional' ? h('span', { class: 'muted' }, ' · new') : null], r.concern, r.immediateRisk === 'Yes' && tab === 'triage' ? h('span', { class: 'risk-high' }, 'Immediate risk') : REF_STATUS[r.status]]; }),
+      tab === 'triage' ? 'Nothing to triage' : 'No decided referrals')];
+}
+function possibleMatches(n) {
+  return Object.values(D.N).filter((x) => x.id !== n.id && x.status === 'confirmed' && (x.dob === n.dob || lc(x.family) === lc(n.family) || x.addresses.some((a) => n.addresses.some((b) => norm(a.postcode) === norm(b.postcode)))));
+}
+function viewReferral() {
+  const r = D.R.find((x) => x.id === S.params.id); const n = D.N[r.nominalId]; const team = isTeam();
+  const c = r.caseId && caseById(r.caseId);
+  const actions = [];
+  if (team && r.status === 'submitted') actions.push(h('button', { class: 'button', type: 'button', onclick: () => { r.status = 'in_triage'; r.triageOwner = me().id; toast('Triage started'); render(); } }, 'Start triage'));
+  if (team && r.status === 'in_triage') {
+    actions.push(h('button', { class: 'button', type: 'button', disabled: n.status === 'provisional', onclick: () => accept(r) }, 'Accept'));
+    actions.push(menu([{ label: 'Reject', danger: true, onClick: () => dialog(`Reject ${r.ref}`, [field({ id: 'why', label: 'Reason', type: 'textarea' })], { submit: 'Reject', danger: true, onSubmit: (f) => { Object.assign(r, { status: 'rejected', decidedBy: me().id, decidedAt: TODAY, decisionReason: val(f, 'why') }); toast('Referral rejected'); render(); } }) }], 'Referral actions'));
+  }
+  const person = h('div', { class: 'panel panel-pad' }, h('dl', { class: 'dl' },
+    h('dt', null, 'Name'), h('dd', null, nameOf(n)), h('dt', null, 'Date of birth'), h('dd', { class: 'num' }, fmt(n.dob)),
+    h('dt', null, 'Nominal'), h('dd', null, `${n.ref} · ${n.status === 'provisional' ? 'New, not confirmed' : n.status === 'merged' ? 'Merged' : 'Confirmed'}`),
+    currentAddr(n) ? [h('dt', null, 'Address'), h('dd', null, `${currentAddr(n).line1}, ${currentAddr(n).postcode}`)] : null,
+    c ? [h('dt', null, 'Case'), h('dd', null, linkBtn(c.ref, () => go('case', { id: c.id })))] : null));
+  let matchBox = null;
+  if (n.status === 'provisional' && team) {
+    const ms = possibleMatches(n);
+    matchBox = section('Check for duplicates', h('div', { class: 'panel' },
+      ms.map((m) => h('div', { class: 'result' }, h('div', null, h('div', { style: 'font-weight:600' }, nameOf(m)), h('div', { class: 'muted num' }, `${fmt(m.dob)} · ${m.ref}${currentAddr(m) ? ' · ' + currentAddr(m).postcode : ''}`)),
+        h('button', { class: 'button-secondary', type: 'button', disabled: r.status !== 'in_triage', onclick: () => { n.status = 'merged'; n.mergedInto = m.id; r.nominalId = m.id; toast(`Merged into ${m.ref}`); render(); } }, 'Same person'))),
+      h('div', { class: 'result' }, h('div', { class: 'muted' }, ms.length ? 'None of these' : 'No likely matches'), h('button', { class: 'button-secondary', type: 'button', disabled: r.status !== 'in_triage', onclick: () => { n.status = 'confirmed'; toast(`${n.ref} confirmed`); render(); } }, 'Confirm new person'))),
+      null);
+  }
+  return [head(r.ref, actions, ['Referrals', () => go('referrals')]),
+    meta(REF_STATUS[r.status], `Received ${fmt(r.submittedAt)}`, r.channel === 'mobile' ? 'Mobile' : 'Desktop', `From ${uname(r.submittedBy)}`, r.triageOwner ? `Triage: ${uname(r.triageOwner)}` : null),
+    r.status === 'in_triage' && n.status === 'provisional' ? h('p', { class: 'note', style: 'margin:-12px 0 16px' }, 'Confirm or merge the person before accepting.') : null,
+    h('div', { class: 'grid-2' },
+      section('Person', person),
+      section('Referral', h('div', { class: 'panel panel-pad' }, h('dl', { class: 'dl' },
+        h('dt', null, 'Concern'), h('dd', null, r.concern), h('dt', null, 'Reason'), h('dd', null, r.reason),
+        h('dt', null, 'Immediate risk'), h('dd', null, r.immediateRisk === 'Yes' ? h('span', { class: 'risk-high' }, 'Yes') : 'No'),
+        r.location ? [h('dt', null, 'Location'), h('dd', null, r.location)] : null,
+        r.decisionReason ? [h('dt', null, 'Rejected'), h('dd', null, r.decisionReason)] : null)))),
+    matchBox];
+}
+function accept(r) {
+  const n = D.N[r.nominalId]; let c = caseOf(n.id); let msg;
+  if (!c) {
+    c = { id: 'c' + (++uid), ref: next('CASE'), nominalId: n.id, status: 'open', lead: me().id, members: [me().id], episodes: [{ no: 1, opened: TODAY, openedBy: me().id, reason: 'initial_referral', referralRef: r.ref }], updates: [{ at: TODAY, by: null, type: 'System', body: `Case opened from ${r.ref}.` }], actions: [], risks: [], intel: [], hold: null };
+    D.C.push(c); msg = `Case opened · ${c.ref}`;
+  } else if (c.status === 'closed') {
+    c.status = 'open'; c.episodes.push({ no: c.episodes.length + 1, opened: TODAY, openedBy: me().id, reason: 'reopened_by_referral', referralRef: r.ref });
+    if (!c.members.includes(me().id)) c.members.push(me().id);
+    c.updates.unshift({ at: TODAY, by: null, type: 'System', body: `Case reopened from ${r.ref}.` }); msg = `Case reopened · ${c.ref}`;
+  } else { c.updates.unshift({ at: TODAY, by: null, type: 'System', body: `${r.ref} added.` }); msg = `Added to ${c.ref}`; }
+  Object.assign(r, { status: 'accepted', decidedBy: me().id, decidedAt: TODAY, caseId: c.id });
+  toast(msg); go('case', { id: c.id });
+}
+
+/* ------------------------------------------------------------------ cases */
+function viewCases() {
+  const f = S.cases;
+  const list = D.C.filter((c) => f === 'all' || c.status === f).sort((a, b) => b.ref.localeCompare(a.ref));
+  const seg = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Show' }, [['open', 'Open'], ['closed', 'Closed'], ['all', 'All']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(f === v), onclick: () => { S.cases = v; render(); } }, l)));
+  return [head('Cases'), h('div', { style: 'margin:8px 0 16px' }, seg),
+    table([{ label: 'Case' }, { label: 'Person' }, { label: 'Status' }, { label: 'Lead', cls: 'col-optional' }, { label: 'Episode', cls: 'col-optional' }],
+      list.map((c) => [linkBtn(c.ref, () => go('case', { id: c.id })), nameOf(D.N[c.nominalId]), [c.status === 'open' ? 'Open' : 'Closed', c.hold ? h('span', { class: 'status-overdue' }, ' · On hold') : null], uname(c.lead), h('span', { class: 'num' }, c.episodes.length)]), 'No cases')];
+}
+function viewCase() {
+  const c = caseById(S.params.id); const n = D.N[c.nominalId]; const role = S.role; const team = isTeam();
+  const ep = c.episodes[c.episodes.length - 1]; const teamOpts = TEAM.map((id) => [id, uname(id)]);
+  const add = (fn) => () => { fn(); render(); };
+  const items = [
+    team && c.status === 'open' && { label: 'Add action', onClick: () => dialog('Add action', [field({ id: 'title', label: 'Action' }), field({ id: 'who', label: 'Assign to', type: 'checkbox', options: teamOpts, checked: [me().id] }), field({ id: 'due', label: 'Due', type: 'date' })], { submit: 'Add', onSubmit: (f) => { c.actions.push({ id: 'a' + (++uid), title: val(f, 'title'), assignees: new FormData(f).getAll('who'), due: val(f, 'due'), status: 'open' }); toast('Action added'); render(); } }) },
+    team && { label: 'Add risk assessment', onClick: () => dialog('Risk assessment', [field({ id: 'rref', label: 'Referral', type: 'select', options: D.R.filter((r) => r.caseId === c.id).map((r) => r.ref) }), field({ id: 'lvl', label: 'Risk', type: 'select', options: Object.entries(RISK) }), field({ id: 'sum', label: 'Summary', type: 'textarea' })], { submit: 'Save', onSubmit: (f) => { c.risks.push({ at: TODAY, by: me().id, referralRef: val(f, 'rref'), level: val(f, 'lvl'), summary: val(f, 'sum') }); toast('Risk assessment saved'); render(); } }) },
+    team && { label: 'Add intelligence check', onClick: () => dialog('Intelligence check', [field({ id: 'src', label: 'Source checked', type: 'select', options: ['Police', 'Health', 'Housing', 'Education', 'Social care'] }), field({ id: 'res', label: 'Result', type: 'textarea' })], { submit: 'Save', onSubmit: (f) => { c.intel.push({ at: TODAY, by: me().id, source: val(f, 'src'), result: val(f, 'res') }); toast('Check saved'); render(); } }) },
+    (role === 'supervisor' || role === 'consultant') && { label: 'Change lead', onClick: () => dialog('Change lead', [field({ id: 'lead', label: 'Lead', type: 'select', options: teamOpts, value: c.lead })], { onSubmit: (f) => { c.lead = val(f, 'lead'); if (!c.members.includes(c.lead)) c.members.push(c.lead); toast('Lead changed'); render(); } }) },
+    role === 'supervisor' && { sep: true },
+    role === 'supervisor' && { label: 'Export PDF', onClick: () => exportDialog(c) },
+    role === 'supervisor' && (c.hold
+      ? { label: 'Release hold', onClick: () => dialog('Release retention hold', [field({ id: 'why', label: 'Reason', type: 'textarea' })], { submit: 'Release', note: `Held since ${fmt(c.hold.at)}: ${c.hold.reason}`, onSubmit: () => { c.hold = null; toast('Hold released'); render(); } }) }
+      : { label: 'Place hold', onClick: () => dialog('Place retention hold', [field({ id: 'why', label: 'Reason', type: 'textarea' })], { submit: 'Place hold', note: 'Nothing about this person is deleted while the hold is active.', onSubmit: (f) => { c.hold = { reason: val(f, 'why'), by: me().id, at: TODAY }; toast('Hold placed'); render(); } }) }),
+    (role === 'supervisor' || role === 'consultant') && c.status === 'closed' && { label: 'Reopen', onClick: () => dialog('Reopen case', [field({ id: 'why', label: 'Reason', type: 'textarea' })], { submit: 'Reopen', onSubmit: (f) => { c.status = 'open'; c.episodes.push({ no: c.episodes.length + 1, opened: TODAY, openedBy: me().id, reason: 'manual_reopen', note: val(f, 'why') }); c.updates.unshift({ at: TODAY, by: null, type: 'System', body: 'Case reopened manually.' }); toast('Case reopened'); render(); } }) },
+    role === 'consultant' && c.status === 'open' && { sep: true },
+    role === 'consultant' && c.status === 'open' && { label: 'Close case', danger: true, onClick: () => closeDialog(c) },
+  ];
+  const actions = team && c.status === 'open'
+    ? [h('button', { class: 'button', type: 'button', onclick: () => dialog('Add update', [field({ id: 'type', label: 'Type', type: 'select', options: ['Note', 'Contact', 'Decision'], value: 'Note' }), field({ id: 'body', label: 'Update', type: 'textarea' })], { submit: 'Add', note: 'Updates cannot be edited once added.', onSubmit: (f) => { c.updates.unshift({ at: TODAY, by: me().id, type: val(f, 'type'), body: val(f, 'body') }); toast('Update added'); render(); } }) }, 'Add update'), menu(items, 'Case actions')]
+    : [menu(items, 'Case actions')];
+  const refs = D.R.filter((r) => r.nominalId === n.id).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  const addr = currentAddr(n); const prev = n.addresses.filter((a) => a.type !== 'current');
+  const closures = c.episodes.filter((e) => e.closed).reverse();
+  const back = S.role === 'researcher' && S.params.from === 'research' ? ['Research', () => go('research')] : ['Cases', () => go('cases')];
+  return [head(`${c.ref} · ${nameOf(n)}`, actions, back),
+    meta(c.status === 'open' ? 'Open' : 'Closed', `Episode ${ep.no}`, `Lead: ${uname(c.lead)}`, c.hold ? { text: 'On hold', warn: true } : null, S.role === 'researcher' ? 'Read only' : null),
+    h('div', { class: 'grid-2' },
+      section('Person', h('div', { class: 'panel panel-pad' }, h('dl', { class: 'dl' },
+        h('dt', null, 'Date of birth'), h('dd', { class: 'num' }, fmt(n.dob)), h('dt', null, 'Nominal'), h('dd', null, n.ref),
+        n.ids.map((i) => [h('dt', null, i.type), h('dd', { class: 'num' }, i.value)]),
+        n.aliases.length ? [h('dt', null, 'Also known as'), h('dd', null, n.aliases.join(', '))] : null,
+        addr ? [h('dt', null, 'Address'), h('dd', null, `${addr.line1}, ${addr.postcode}`)] : null,
+        prev.length ? [h('dt', null, 'Previous'), h('dd', null, prev.map((a) => `${a.line1}, ${a.postcode}`).join('; '))] : null))),
+      section('Risk and checks', h('div', { class: 'panel' }, h('ul', { class: 'log' },
+        c.risks.slice().reverse().map((x) => h('li', null, h('span', null, riskText(x.level), ` · ${x.summary}`), h('span', { class: 'log-meta' }, `${x.referralRef} · ${uname(x.by)} · ${fmt(x.at)}`))),
+        c.intel.slice().reverse().map((x) => h('li', null, h('span', null, `${x.source} check · ${x.result}`), h('span', { class: 'log-meta' }, `${uname(x.by)} · ${fmt(x.at)}`))),
+        !c.risks.length && !c.intel.length ? h('li', { class: 'muted' }, 'None yet') : null)))),
+    section('Actions', table([{ label: 'Action' }, { label: 'Assigned', cls: 'col-optional' }, { label: 'Due', cls: 'col-optional' }, { label: 'Status' }, { cls: 'col-menu', sr: 'Menu' }],
+      c.actions.map((a) => [a.title, a.assignees.map(uname).join(', '), h('span', { class: 'num' }, fmt(a.due)), statusText(a.status, a.due),
+        team && a.status !== 'done' ? menu([a.status !== 'in_progress' && { label: 'Start', onClick: add(() => { a.status = 'in_progress'; }) }, { label: 'Mark done', onClick: add(() => { a.status = 'done'; toast('Action done'); }) }, { label: 'Assign', onClick: () => dialog('Assign', [field({ id: 'who', label: 'Assign to', type: 'checkbox', options: teamOpts, checked: a.assignees })], { onSubmit: (f) => { a.assignees = new FormData(f).getAll('who'); toast('Assigned'); render(); } }) }, { sep: true }, { label: 'Remove', danger: true, onClick: add(() => { c.actions = c.actions.filter((x) => x !== a); toast('Action removed'); }) }], `Actions for ${a.title}`) : null]), 'No actions')),
+    section('Updates', h('div', { class: 'panel' }, h('ul', { class: 'log' }, c.updates.length ? c.updates.map((u) => h('li', null, h('span', null, u.body), h('span', { class: 'log-meta' }, `${u.type} · ${uname(u.by)} · ${fmt(u.at)}`))) : h('li', { class: 'muted' }, 'No updates')))),
+    section('Referrals', table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Concern', cls: 'col-optional' }, { label: 'Risk' }, { label: 'Status' }],
+      refs.map((r) => [canRead() && S.role !== 'researcher' ? linkBtn(r.ref, () => go('referral', { id: r.id })) : r.ref, h('span', { class: 'num' }, fmt(r.submittedAt)), r.concern, riskText(riskFor(r)), REF_STATUS[r.status]]), 'No referrals')),
+    section('Previous closure reports', h('div', { class: 'panel' }, closures.length ? closures.map((e) => h('article', { class: 'report' },
+      h('div', { class: 'report-head' }, h('h3', null, `Episode ${e.no}`), h('span', { class: 'muted num' }, `${fmt(e.opened)} – ${fmt(e.closed)}`)),
+      h('dl', { class: 'dl' }, h('dt', null, 'Outcome'), h('dd', null, OUTCOMES[e.outcome]), h('dt', null, 'Diagnosis'), h('dd', null, `${e.icd} · ${icdTitle(e.icd)}`),
+        h('dt', null, 'Reason'), h('dd', null, e.closureReason), h('dt', null, 'Closed by'), h('dd', null, uname(e.closedBy)), h('dt', null, 'Opened'), h('dd', null, `${OPEN_REASON[e.reason]}${e.referralRef ? ' · ' + e.referralRef : ''}`))))
+      : h('p', { class: 'empty' }, 'No previous closures')))];
+}
+function closeDialog(c) {
+  dialog('Close case', [
+    field({ id: 'outcome', label: 'Outcome', type: 'select', options: Object.entries(OUTCOMES) }),
+    field({ id: 'icd', label: 'Diagnosis (ICD-10)', type: 'select', options: ICD.map(([k, t]) => [k, `${k} · ${t}`]) }),
+    field({ id: 'why', label: 'Reason for closing', type: 'textarea' }),
+  ], { submit: 'Close case', danger: true, note: 'The closure report is final. A new referral reopens this case.', onSubmit: (f) => {
+    const e = c.episodes[c.episodes.length - 1];
+    Object.assign(e, { closed: TODAY, closedBy: me().id, outcome: val(f, 'outcome'), icd: val(f, 'icd'), closureReason: val(f, 'why') });
+    c.status = 'closed'; c.updates.unshift({ at: TODAY, by: null, type: 'System', body: 'Case closed.' }); toast('Case closed'); render();
+  } });
+}
+
+/* ------------------------------------------------------------------ nominals */
+function viewNominals() {
+  const q = lc(S.params.q);
+  const list = Object.values(D.N).filter((n) => n.status !== 'merged' && (!q || lc(nameOf(n)).includes(q) || lc(n.ref).includes(q) || n.addresses.some((a) => lc(a.postcode).includes(q)) || n.ids.some((i) => norm(i.value).includes(norm(q)))))
+    .sort((a, b) => a.family.localeCompare(b.family));
+  const input = h('input', { class: 'field-input', id: 'nq', type: 'search', value: S.params.q || '', placeholder: 'Name, reference, postcode or identifier', 'aria-label': 'Search nominals', style: 'max-width:28rem' });
+  input.addEventListener('input', () => { S.params.q = input.value; const pos = input.selectionStart; render(); const i = $('#nq'); i.focus(); i.setSelectionRange(pos, pos); });
+  return [head('Nominals'), h('div', { style: 'margin:8px 0 16px' }, input),
+    table([{ label: 'Name' }, { label: 'Date of birth', cls: 'col-optional' }, { label: 'Nominal', cls: 'col-optional' }, { label: 'Postcode', cls: 'col-optional' }, { label: 'Case' }],
+      list.map((n) => { const c = caseOf(n.id); const r = !c && D.R.find((x) => x.nominalId === n.id);
+        return [nameOf(n), h('span', { class: 'num' }, fmt(n.dob)), [n.ref, n.status === 'provisional' ? h('span', { class: 'muted' }, ' · new') : null], currentAddr(n) ? currentAddr(n).postcode : '—',
+          c ? linkBtn(c.ref, () => go('case', { id: c.id }), `Case ${c.ref} for ${nameOf(n)}`) : r ? linkBtn(r.ref, () => go('referral', { id: r.id })) : h('span', { class: 'muted' }, 'None')]; }), 'No matches')];
+}
+
+/* ------------------------------------------------------------------ exports (supervisor) */
+function exportDialog(c) {
+  dialog(`Export PDF · ${c.ref}`, [
+    field({ id: 'basis', label: 'Basis', type: 'radio', options: ['FOI', 'Subject access'] }),
+    field({ id: 'rref', label: 'Request reference', value: '' }),
+    field({ id: 'why', label: 'Reason' }),
+  ], { submit: 'Request export', note: 'OFFICIAL-SENSITIVE. Kept 6 years. Requests and downloads are logged. Redaction happens outside Orbit.', onSubmit: (f) => {
+    const x = { ref: next('EXP'), requestRef: val(f, 'rref'), basis: val(f, 'basis'), scope: 'Case', target: c.ref, by: me().id, at: TODAY, status: 'Generating', pages: null, sha: null, downloads: 0, reason: val(f, 'why') };
+    D.exports.unshift(x); toast(`Export requested · ${x.ref}`);
+    setTimeout(() => { x.status = 'Ready'; x.pages = 6 + c.updates.length + c.episodes.length * 2; x.sha = hex(64); if (S.view === 'exports') render(); toast(`${x.ref} ready`); }, 1600);
+  } });
+}
+function previewExport(x) {
+  const page = h('div', { class: 'pdf-page', role: 'img', 'aria-label': `First page of ${x.ref}, marked OFFICIAL-SENSITIVE` },
+    h('div', { class: 'pdf-mark' }, 'OFFICIAL-SENSITIVE'),
+    h('div', { class: 'pdf-body' }, h('div', { class: 'pdf-title' }, `Case file · ${x.target}`), h('div', null, `Disclosure: ${x.basis} · ${x.requestRef}`),
+      Array.from({ length: 14 }, (_, i) => h('div', { class: 'pdf-line', style: `width:${[92, 78, 85, 60, 95, 70, 88, 55, 90, 74, 82, 66, 93, 48][i]}%` }))),
+    h('div', { class: 'pdf-mark' }, 'OFFICIAL-SENSITIVE'),
+    h('div', { class: 'pdf-foot' }, `${x.ref} · ${x.requestRef} · Requested by ${uname(x.by)} · ${fmt(x.at)} · Page 1 of ${x.pages}`));
+  dialog(`${x.ref} · page 1`, null, { content: h('div', { style: 'display:grid;gap:12px' }, page, h('p', { class: 'dialog-note num', style: 'overflow-wrap:anywhere' }, `SHA-256 ${x.sha}`)) });
+}
+function viewExports() {
+  return [head('Exports'), meta('PDF only', 'OFFICIAL-SENSITIVE', 'Kept 6 years', 'Every download is logged'),
+    table([{ label: 'Export' }, { label: 'Request' }, { label: 'Target', cls: 'col-optional' }, { label: 'Requested', cls: 'col-optional' }, { label: 'Status' }, { label: 'Downloads', cls: 'col-optional' }, { cls: 'col-menu', sr: 'Menu' }],
+      D.exports.map((x) => [x.ref, `${x.basis} · ${x.requestRef}`, x.target, `${uname(x.by)} · ${fmt(x.at)}`, x.status === 'Ready' ? `Ready · ${x.pages} pages` : h('span', { class: 'muted' }, x.status), h('span', { class: 'num' }, x.downloads),
+        x.status === 'Ready' ? menu([{ label: 'Preview', onClick: () => previewExport(x) }, { label: 'Download', onClick: () => { x.downloads++; toast('Download logged'); render(); } }], `Actions for ${x.ref}`) : null]), 'No exports'),
+    h('p', { class: 'note' }, 'No CSV or spreadsheet export exists in Orbit. This prototype does not create real files.')];
+}
+
+/* ------------------------------------------------------------------ research */
+function researchRows() {
+  const F = S.research.filters; const mode = S.research.mode;
+  const nameOk = (n) => !F.name || lc(nameOf(n)).includes(lc(F.name)) || n.aliases.some((a) => lc(a).includes(lc(F.name)));
+  if (mode === 'nominals') {
+    return Object.values(D.N).filter((n) => n.status === 'confirmed' && nameOk(n)
+      && (!F.dob || n.dob === F.dob) && (!F.postcode || n.addresses.some((a) => norm(a.postcode).startsWith(norm(F.postcode))))
+      && (!F.ident || n.ids.some((i) => norm(i.value) === norm(F.ident)))).map((n) => ({ n }));
+  }
+  return D.R.filter((r) => {
+    const n = D.N[r.nominalId]; if (!n || n.status === 'merged') return false;
+    const c = caseOf(n.id); const lcx = lastClosure(c);
+    return (!F.status || r.status === F.status) && (!F.risk || riskFor(r) === F.risk) && (!F.concern || r.concern === F.concern)
+      && (!F.from || r.submittedAt >= F.from) && (!F.to || r.submittedAt <= F.to) && (!F.icd || (lcx && lcx.icd === F.icd)) && nameOk(n);
+  }).map((r) => ({ r, n: D.N[r.nominalId] }));
+}
+function pointsFor(rows) {
+  const seen = new Map();
+  rows.forEach(({ n }) => { if (seen.has(n.id)) return; seen.set(n.id, n.addresses.filter((a) => a.lat && (a.type === 'current' || S.research.includePrev)).map((a) => ({ n, a }))); });
+  return [...seen.values()].flat();
+}
+function inPoly(pt, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [yi, xi] = [poly[i].lat, poly[i].lng], [yj, xj] = [poly[j].lat, poly[j].lng];
+    if (((yi > pt.lat) !== (yj > pt.lat)) && (pt.lng < (xj - xi) * (pt.lat - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function viewResearch() {
+  const R = S.research; const F = R.filters;
+  const onF = (k) => (e) => { F[k] = e.target.value; updateResearch(); };
+  const sel = (id, label, opts) => h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'q-' + id }, label), h('select', { class: 'field-input', id: 'q-' + id, onchange: onF(id) }, h('option', { value: '' }, 'Any'), opts.map(([v, l]) => h('option', { value: v, selected: F[id] === v }, l))));
+  const inp = (id, label, type = 'text') => h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'q-' + id }, label), h('input', { class: 'field-input', id: 'q-' + id, type, value: F[id] || '', oninput: onF(id) }));
+  const filters = R.mode === 'referrals'
+    ? [inp('name', 'Name'), sel('status', 'Referral status', Object.entries(REF_STATUS)), sel('risk', 'Risk', Object.entries(RISK)), sel('concern', 'Concern', CONCERNS.map((c) => [c, c])), h('div', { class: 'row-2' }, inp('from', 'From', 'date'), inp('to', 'To', 'date')), sel('icd', 'Last diagnosis', ICD.map(([k, t]) => [k, `${k} · ${t}`]))]
+    : [inp('name', 'Name'), inp('dob', 'Date of birth', 'date'), inp('ident', 'Identifier'), inp('postcode', 'Postcode')];
+  const seg = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Search' }, [['referrals', 'Referrals'], ['nominals', 'Nominals']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(R.mode === v), onclick: () => { R.mode = v; R.filters = {}; render(); } }, l)));
+  const drawBtn = h('button', { class: 'button-secondary', type: 'button', id: 'draw', style: 'min-height:36px', onclick: toggleDraw }, R.drawing ? 'Cancel' : 'Draw area');
+  const clearBtn = h('button', { class: 'button-secondary', type: 'button', id: 'clear-area', style: 'min-height:36px', hidden: !R.area, onclick: () => { R.area = null; updateResearch(); } }, 'Clear area');
+  const prev = h('label', null, h('input', { type: 'checkbox', checked: R.includePrev, onchange: (e) => { R.includePrev = e.target.checked; updateResearch(); } }), 'Previous addresses');
+  const saveName = h('input', { id: 'group-name', type: 'text', placeholder: 'Group name', 'aria-label': 'Group name' });
+  const saveForm = h('form', { class: 'save-group', id: 'save-group', hidden: !R.area, onsubmit: (e) => {
+    e.preventDefault(); const name = saveName.value.trim(); if (!name) { saveName.focus(); toast('Enter a group name'); return; }
+    const ids = [...new Set(areaPoints().map((p) => p.n.id))];
+    D.groups.unshift({ id: 'g' + (++uid), name, people: ids, area: R.area.map((p) => [p.lat, p.lng]), at: TODAY, shared: false }); toast('Group saved'); render();
+  } }, saveName, h('button', { class: 'button', type: 'submit', style: 'min-height:40px' }, 'Save group'));
+  return [head('Research'), meta('Read only', 'Every search is logged'),
+    h('div', { class: 'research' },
+      h('aside', { class: 'panel panel-pad filters', 'aria-label': 'Filters' }, seg, filters,
+        h('button', { class: 'button-secondary', type: 'button', onclick: () => { R.filters = {}; render(); } }, 'Clear filters')),
+      h('div', { style: 'display:grid;gap:16px;min-width:0' },
+        h('div', { class: 'panel map-panel' },
+          h('div', { class: 'map-tools' }, h('span', { class: 'count', id: 'count', 'aria-live': 'polite' }), prev, clearBtn, drawBtn),
+          h('div', { id: 'map', role: 'region', 'aria-label': 'Map of addresses. The table below lists the same people.' }),
+          h('p', { class: 'map-hint', id: 'map-hint' }, R.drawing ? 'Draw around the addresses to group. Release to finish.' : 'Sample map of a fictional town. Live Orbit uses OS Maps.'),
+          saveForm),
+        h('div', { id: 'results' }),
+        groupsSection()))];
+}
+function groupsSection() {
+  if (!D.groups.length) return null;
+  return section('Saved groups', table([{ label: 'Group' }, { label: 'People' }, { label: 'Saved', cls: 'col-optional' }, { label: 'Shared' }, { cls: 'col-menu', sr: 'Menu' }],
+    D.groups.map((g) => [g.name, h('span', { class: 'num' }, g.people.length), fmt(g.at), g.shared ? 'Shared' : 'Private',
+      menu([{ label: 'Show on map', onClick: () => { S.research.area = g.area.map(([lat, lng]) => L.latLng(lat, lng)); updateResearch(); } }, { label: g.shared ? 'Make private' : 'Share with team', onClick: () => { g.shared = !g.shared; toast(g.shared ? 'Group shared' : 'Group private'); render(); } }, { sep: true }, { label: 'Delete', danger: true, onClick: () => { D.groups = D.groups.filter((x) => x !== g); toast('Group deleted'); render(); } }], `Actions for ${g.name}`)]), ''));
+}
+function areaPoints() { const pts = pointsFor(researchRows()); return S.research.area ? pts.filter((p) => inPoly(L.latLng(p.a.lat, p.a.lng), S.research.area)) : pts; }
+
+let lassoLayer = null, drawLine = null;
+function initMap() {
+  const el = $('#map'); if (!el || !window.L) return;
+  if (S.map) S.map.remove();
+  const B = L.latLngBounds([53.462, -2.276], [53.498, -2.204]);
+  const map = L.map(el, { attributionControl: false, zoomSnap: 0.25, minZoom: 13, maxZoom: 17, scrollWheelZoom: false, maxBounds: B.pad(0.15) });
+  map.fitBounds(B.pad(-0.02));
+  const base = { interactive: false };
+  L.rectangle(B.pad(0.3), Object.assign({ className: 'map-base' }, base)).addTo(map);
+  const districts = [
+    ['Hillcrest', [[53.4880, -2.2700], [53.4975, -2.2700], [53.4975, -2.2080], [53.4880, -2.2080]]],
+    ['Old Town', [[53.4795, -2.2500], [53.4880, -2.2500], [53.4880, -2.2330], [53.4795, -2.2330]]],
+    ['Weaver', [[53.4795, -2.2700], [53.4880, -2.2700], [53.4880, -2.2500], [53.4795, -2.2500]]],
+    ['Eastgate', [[53.4790, -2.2330], [53.4880, -2.2330], [53.4880, -2.2080], [53.4790, -2.2080]]],
+    ['Riverside', [[53.4700, -2.2700], [53.4785, -2.2700], [53.4785, -2.2330], [53.4700, -2.2330]]],
+    ['Tannery', [[53.4700, -2.2330], [53.4790, -2.2330], [53.4790, -2.2080], [53.4700, -2.2080]]],
+    ['Millfield', [[53.4630, -2.2700], [53.4700, -2.2700], [53.4700, -2.2080], [53.4630, -2.2080]]],
+  ];
+  districts.forEach(([, p]) => L.polygon(p, Object.assign({ className: 'map-district' }, base)).addTo(map));
+  L.polygon([[53.4835, -2.2640], [53.4872, -2.2640], [53.4872, -2.2545], [53.4835, -2.2545]], Object.assign({ className: 'map-park' }, base)).addTo(map);
+  L.polygon([[53.4908, -2.2240], [53.4950, -2.2240], [53.4950, -2.2150], [53.4908, -2.2150]], Object.assign({ className: 'map-park' }, base)).addTo(map);
+  L.polyline([[53.4745, -2.280], [53.4762, -2.2620], [53.4790, -2.2490], [53.4782, -2.2400], [53.4800, -2.2290], [53.4828, -2.2190], [53.4850, -2.200]], Object.assign({ className: 'map-river', weight: 12, lineCap: 'round' }, base)).addTo(map);
+  const roads = [
+    [[53.462, -2.2425], [53.4700, -2.2422], [53.4790, -2.2432], [53.4880, -2.2412], [53.498, -2.2400]],
+    [[53.4822, -2.276], [53.4826, -2.2500], [53.4830, -2.2330], [53.4836, -2.204]],
+    [[53.4666, -2.276], [53.4670, -2.2350], [53.4720, -2.2150], [53.4800, -2.204]],
+    [[53.4920, -2.276], [53.4915, -2.2450], [53.4930, -2.204]],
+    [[53.4720, -2.2700], [53.4750, -2.2550], [53.4740, -2.2300]],
+  ];
+  roads.forEach((r) => L.polyline(r, Object.assign({ className: 'map-road-edge', weight: 8, lineCap: 'round' }, base)).addTo(map));
+  roads.forEach((r) => L.polyline(r, Object.assign({ className: 'map-road', weight: 5, lineCap: 'round' }, base)).addTo(map));
+  districts.forEach(([name, p]) => { const b = L.latLngBounds(p); L.marker(b.getCenter(), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'map-label', html: name, iconSize: [110, 14], iconAnchor: [55, 7] }) }).addTo(map); });
+  S.map = map; S.pts = L.layerGroup().addTo(map); lassoLayer = null; drawLine = null;
+  // Freehand lasso
+  const ll = (ev) => map.mouseEventToLatLng(ev);
+  let path = null;
+  el.addEventListener('pointerdown', (ev) => { if (!S.research.drawing) return; ev.preventDefault(); el.setPointerCapture(ev.pointerId); path = [ll(ev)]; if (drawLine) drawLine.remove(); drawLine = L.polyline(path, { className: 'map-lasso', interactive: false }).addTo(map); });
+  el.addEventListener('pointermove', (ev) => { if (!path) return; path.push(ll(ev)); drawLine.setLatLngs(path); });
+  const finish = () => { if (!path) return; const p = path; path = null; if (drawLine) { drawLine.remove(); drawLine = null; } if (p.length > 4) { S.research.area = p; setDrawing(false); updateResearch(); } };
+  el.addEventListener('pointerup', finish); el.addEventListener('pointercancel', () => { path = null; if (drawLine) { drawLine.remove(); drawLine = null; } });
+  setDrawing(S.research.drawing);
+  updateResearch();
+}
+function setDrawing(on) {
+  S.research.drawing = on; const m = S.map; if (!m) return;
+  const el = $('#map'); el.classList.toggle('is-drawing', on);
+  ['dragging', 'doubleClickZoom', 'boxZoom', 'touchZoom'].forEach((k) => m[k] && (on ? m[k].disable() : m[k].enable()));
+  const b = $('#draw'); if (b) b.textContent = on ? 'Cancel' : 'Draw area';
+  const hint = $('#map-hint'); if (hint) hint.textContent = on ? 'Draw around the addresses to group. Release to finish.' : 'Sample map of a fictional town. Live Orbit uses OS Maps.';
+}
+function toggleDraw() { setDrawing(!S.research.drawing); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.research.drawing && S.view === 'research') setDrawing(false); });
+
+function updateResearch() {
+  const R = S.research; const rows = researchRows(); const pts = pointsFor(rows);
+  const inside = new Set((R.area ? pts.filter((p) => inPoly(L.latLng(p.a.lat, p.a.lng), R.area)) : []).map((p) => p.n.id));
+  const shownRows = R.area ? rows.filter((x) => inside.has(x.n.id)) : rows;
+  if (S.map) {
+    S.pts.clearLayers();
+    if (lassoLayer) { lassoLayer.remove(); lassoLayer = null; }
+    if (R.area) lassoLayer = L.polygon(R.area, { className: 'map-lasso', interactive: false }).addTo(S.map);
+    pts.forEach(({ n, a }) => {
+      const cls = ['map-pt', a.type !== 'current' ? 'is-prev' : '', R.area ? (inside.has(n.id) && inPoly(L.latLng(a.lat, a.lng), R.area) ? 'is-selected' : 'is-dim') : ''].join(' ');
+      const c = caseOf(n.id);
+      const pop = h('div', null, h('strong', null, nameOf(n)), h('div', null, `${a.line1}, ${a.postcode}`), h('div', { class: 'muted' }, a.type === 'current' ? 'Current address' : 'Previous address'),
+        c ? h('div', { style: 'margin-top:6px' }, linkBtn(`View ${c.ref}`, () => go('case', { id: c.id, from: 'research' }))) : null);
+      L.circleMarker([a.lat, a.lng], { radius: a.type === 'current' ? 7 : 6, className: cls }).bindTooltip(`${nameOf(n)} · ${a.postcode}`, { direction: 'top', offset: [0, -6] }).bindPopup(pop).addTo(S.pts);
+    });
+  }
+  const people = new Set(shownRows.map((x) => x.n.id)).size;
+  const count = $('#count');
+  if (count) count.textContent = R.area ? `${people} ${people === 1 ? 'person' : 'people'} in area` : R.mode === 'referrals' ? `${rows.length} referrals · ${people} people` : `${people} people`;
+  const clr = $('#clear-area'); if (clr) clr.hidden = !R.area;
+  const sg = $('#save-group'); if (sg) sg.hidden = !R.area;
+  const res = $('#results'); if (!res) return;
+  const view = (n) => { const c = caseOf(n.id); return c ? linkBtn('View case', () => go('case', { id: c.id, from: 'research' }), `View case for ${nameOf(n)}`) : h('span', { class: 'muted' }, 'No case'); };
+  const pc = (n) => { const a = currentAddr(n); return a ? a.postcode : '—'; };
+  res.replaceChildren(R.mode === 'referrals'
+    ? table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Status', cls: 'col-optional' }, { label: 'Risk' }, { label: 'Person' }, { label: 'Date of birth', cls: 'col-optional' }, { label: 'Postcode', cls: 'col-optional' }, { label: 'Case' }],
+      shownRows.sort((a, b) => b.r.submittedAt.localeCompare(a.r.submittedAt)).map(({ r, n }) => [r.ref, h('span', { class: 'num' }, fmt(r.submittedAt)), REF_STATUS[r.status], riskText(riskFor(r)), nameOf(n), h('span', { class: 'num' }, fmt(n.dob)), pc(n), view(n)]), 'No referrals match')
+    : table([{ label: 'Person' }, { label: 'Date of birth', cls: 'col-optional' }, { label: 'Nominal', cls: 'col-optional' }, { label: 'Postcode' }, { label: 'Case' }],
+      shownRows.map(({ n }) => [nameOf(n), h('span', { class: 'num' }, fmt(n.dob)), n.ref, pc(n), view(n)]), 'No people match'));
+}
+
+render();
+})();
+</script>
+</body>
+</html>
