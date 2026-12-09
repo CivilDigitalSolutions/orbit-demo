@@ -19,6 +19,9 @@ const server = http.createServer((req, res) => {
 let URL;
 const ok = (c, l) => { console.log((c ? 'PASS ' : 'FAIL ') + l); if (!c) process.exitCode = 1; };
 async function axe(page, label) {
+  // A notice fading in or out is part-transparent, which axe reads as a contrast failure. Wait for
+  // any that is mid-animation to finish arriving or go; one that is fully up is still checked.
+  await page.waitForFunction(() => ![...document.querySelectorAll('.notice')].some((n) => !n.classList.contains('is-visible')), null, { timeout: 5000 }).catch(() => {});
   await page.addScriptTag({ content: axeSrc });
   const r = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
   ok(r.violations.length === 0, `axe ${label}: ${r.violations.map((v) => v.id + ' ' + v.nodes.map((n) => n.target.join(' ')).slice(0, 2).join(',')).join(' | ') || 'clean'}`);
