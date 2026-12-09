@@ -47,9 +47,7 @@ git commit -am "Sync demo from Orbit" && git push   # to main → live in about 
 
 `sync-from-orbit.mjs` wraps Orbit's built page fragment in a full HTML document and points Leaflet at the copy in `site/vendor/leaflet/` (1.9.4, BSD-2-Clause), so the site does not depend on a script CDN.
 
-The wrapper also resets `[hidden]` to `display: none !important`. The prototype's `.form { display: grid }` beats the browser's own `[hidden]` rule, so without it the behaviour-dependent sections of the referral form (Communication, Approach) show before a type of behaviour is chosen. Orbit's sandbox supplies that reset itself.
-
-Current site built from Orbit commit `12e0cad`.
+Current site built from Orbit commit `c040e69`.
 
 ## Layout
 

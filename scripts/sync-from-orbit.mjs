@@ -46,11 +46,7 @@ const html = `<!doctype html>
 <meta name="description" content="Clickable demonstration of the Orbit referral and case management platform. All people, places and references are fictional.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>html, body { margin: 0; }
-/* The prototype's .form sets display:grid, which beats the UA stylesheet's [hidden] rule, so
-   behaviour-dependent sections (Communication, Approach) would show before a type is chosen.
-   The artifact sandbox's own reset covers this; standing alone, the wrapper has to. */
-[hidden] { display: none !important; }</style>
+<style>html, body { margin: 0; }</style>
 ${headPart}
 </head>
 <body>

@@ -7,11 +7,7 @@
 <meta name="description" content="Clickable demonstration of the Orbit referral and case management platform. All people, places and references are fictional.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>html, body { margin: 0; }
-/* The prototype's .form sets display:grid, which beats the UA stylesheet's [hidden] rule, so
-   behaviour-dependent sections (Communication, Approach) would show before a type is chosen.
-   The artifact sandbox's own reset covers this; standing alone, the wrapper has to. */
-[hidden] { display: none !important; }</style>
+<style>html, body { margin: 0; }</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
@@ -178,6 +174,9 @@ svg.leaflet-zoom-animated { will-change: transform; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Needed because .form sets display:grid: an author display rule beats the UA stylesheet's
+   [hidden] rule, so hidden sections of the referral form would otherwise still show. */
+[hidden] { display: none !important; }
 body { background: var(--bg); color: var(--text); font: var(--text-md); }
 h1, h2, h3 { text-wrap: balance; margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
