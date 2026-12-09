@@ -47,7 +47,7 @@ git commit -am "Sync demo from Orbit" && git push   # to main → live in about 
 
 `sync-from-orbit.mjs` wraps Orbit's built page fragment in a full HTML document and points Leaflet at the copy in `site/vendor/leaflet/` (1.9.4, BSD-2-Clause), so the site does not depend on a script CDN.
 
-Current site built from Orbit commit `6491b36`.
+Current site built from Orbit commit `906a242`.
 
 ## Layout
 

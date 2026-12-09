@@ -99,8 +99,28 @@ async function fillReview(page) {
     await page.click('button.link:has-text("Jordan Ashe")');
     ok(await page.isVisible('dialog >> text=03 Dec 1991'), 'alias holds the same details as the nominal');
     await page.keyboard.press('Escape');
+    // a value that is there but wrong keeps the dialog, and everything typed into it
+    await page.click('section[aria-label="Nominal record"] .section-head .icon-button');
+    await page.click('.menu-item:has-text("Add alias")');
+    await page.fill('dialog #f-given', 'Jordie'); await page.fill('dialog #f-family', 'Ashworth');
+    await page.fill('dialog #f-nhs', '943 476 5918');
+    await page.click('dialog button[type=submit]'); await page.waitForTimeout(400);
+    ok(await page.isVisible('dialog .field.is-invalid .field-error:has-text("Not a valid NHS number")'), 'an NHS number that fails the checksum is flagged on the field');
+    ok(await page.inputValue('dialog #f-given') === 'Jordie', 'the dialog stays open with what was typed into it');
+    await axe(page, 'dialog with a wrong value');
+    await page.fill('dialog #f-nhs', '943 476 5919');
+    await page.click('dialog button[type=submit]'); await page.waitForTimeout(300);
+    ok((await page.$$('section[aria-label="Nominal record"] tbody tr')).length === 4, 'correcting the number adds the alias');
     await page.click('[data-ntab="identifiers"]');
     ok(await page.isVisible('td:has-text("@jash_91")') && await page.isVisible('td:has-text("Facebook")'), 'identifiers with social platform');
+    await page.click('section[aria-label="Nominal record"] .section-head .icon-button');
+    await page.click('.menu-item:has-text("Add identifier")');
+    await page.selectOption('dialog #f-type', 'social_media'); await page.fill('dialog #f-value', '@jash_new');
+    await page.click('dialog button[type=submit]'); await page.waitForTimeout(400);
+    ok(await page.isVisible('dialog .field.is-invalid:has(#f-platform) .field-error:has-text("social media")'), 'a social media identifier with no platform is flagged on the platform');
+    await page.selectOption('dialog #f-platform', 'Instagram');
+    await page.click('dialog button[type=submit]'); await page.waitForTimeout(300);
+    ok(await page.isVisible('td:has-text("@jash_new")') && await page.isVisible('td:has-text("Instagram")'), 'choosing a platform adds the identifier that was already typed');
     await page.click('[data-ntab="addresses"]');
     ok(await page.isVisible('th:has-text("Last known")'), 'addresses show last known date');
     await page.click('[data-ntab="policing"]');
@@ -179,6 +199,11 @@ async function fillReview(page) {
     ok(/in area/.test(after), `lasso narrows results: "${before}" -> "${after}"`);
     await page.screenshot({ path: `${OUT}/demo-research.png` });
     await axe(page, 'research with lasso');
+    await page.click('#save-group button');
+    await page.waitForTimeout(400);
+    ok(await page.isVisible('.notice:has-text("Missing fields")') && await page.isVisible('#save-group .field.is-invalid'), 'saving a group with no name is flagged on the name');
+    ok((await page.textContent('#save-group .field-error')) === 'Required', 'a missing field reads Required under it');
+    ok(await page.evaluate(() => document.activeElement.id) === 'group-name', 'and focus moves to it');
     await page.fill('#group-name', 'Old Town cluster');
     await page.click('#save-group button');
     await page.waitForTimeout(300);
@@ -188,6 +213,12 @@ async function fillReview(page) {
 
     // Field operator: search, new person, validation, submit, nothing else
     await page.selectOption('#role', 'field_operator');
+    await page.waitForTimeout(200);
+    await page.click('button:has-text("Search")');
+    await page.waitForTimeout(400);
+    ok(await page.isVisible('.notice:has-text("Enter at least one detail")'), 'searching with nothing filled in says so, and the message stays');
+    ok(await page.evaluate(() => document.activeElement.id) === 'f-idval', 'and focus moves into the form');
+    await page.click('.notice-close');
     await page.fill('#f-idval', '2014 0187654t');
     await page.click('button:has-text("Search")');
     ok(await page.isVisible('text=1 found'), 'field op exact PNC search (format-insensitive)');
@@ -260,6 +291,12 @@ async function fillReview(page) {
     await page.click('.page-actions button:has-text("Add")'); await page.fill('dialog #f-label', 'Mayor of Northbridge');
     await page.click('dialog button[type=submit]'); await page.waitForTimeout(300);
     ok(await page.isVisible('td:has-text("Mayor of Northbridge")'), 'object of fixation added');
+    await page.click('.page-actions button:has-text("Add")'); await page.fill('dialog #f-label', 'Mayor of Northbridge');
+    await page.click('dialog button[type=submit]'); await page.waitForTimeout(400);
+    ok(await page.isVisible('dialog .field.is-invalid .field-error:has-text("Already in the list")'), 'a name already in the list is flagged on the field');
+    await page.fill('dialog #f-label', 'Mayor of Eastgate');
+    await page.click('dialog button[type=submit]'); await page.waitForTimeout(300);
+    ok(await page.isVisible('td:has-text("Mayor of Eastgate")'), 'changing the name adds it');
     ok(!(await page.isVisible('.segmented button:has-text("Principals")')) && (await page.$$('tbody tr:has-text("Police") .icon-button')).length === 1, 'defaults are editable like any item; no principal list');
     await page.click('tbody tr:has-text("Police") .icon-button'); await page.click('.menu:not([hidden]) .menu-item:has-text("Rename")');
     await page.fill('dialog #f-label', 'Police officers'); await page.click('dialog button[type=submit]'); await page.waitForTimeout(300);

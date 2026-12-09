@@ -382,7 +382,7 @@ textarea.field-input { min-height: 110px; resize: vertical; }
 #map.is-drawing { cursor: crosshair; touch-action: none; }
 .map-hint { font: var(--text-sm); color: var(--muted); padding: 8px 12px; border-top: 1px solid var(--border); }
 .save-group { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
-.save-group input { flex: 1 1 12rem; min-height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); }
+.save-group .field { flex: 1 1 12rem; }
 
 /* Leaflet, themed */
 .leaflet-container { font: var(--text-sm); background: var(--map-bg); }
@@ -753,6 +753,17 @@ function fieldProblem(form, key, msg) {
     h('ul', { class: 'notice-list' }, h('li', { 'data-for': key }, h('button', { type: 'button', class: 'notice-link', onclick: () => goTo(f) }, msg))));
   missingNotice = showNote(el, 6000);
 }
+// Some rules are about the form rather than one field: the search needs any one of five. There is
+// nothing to mark as wrong, so the message is a notice that stays put and takes focus to the form,
+// rather than a toast that fades in a corner the user may not be looking at.
+function formProblem(form, msg, key) {
+  if (missingNotice) { dismiss(missingNotice); missingNotice = null; }
+  const el = h('div', { class: 'notice', role: 'alert' },
+    h('div', { class: 'notice-head' }, h('span', null, msg), h('button', { class: 'notice-close', type: 'button', 'aria-label': 'Close', onclick: () => dismiss(el) }, '×')));
+  missingNotice = showNote(el, 6000);
+  const f = [...form.querySelectorAll('.field')].find((x) => x.dataset.key === key);
+  if (f) goTo(f);
+}
 function attachValidation(form, onValid) {
   form.noValidate = true;
   form.addEventListener('submit', (ev) => {
@@ -761,7 +772,7 @@ function attachValidation(form, onValid) {
     form.querySelectorAll('.field.is-invalid').forEach(clearInvalid);
     if (missingNotice) { dismiss(missingNotice); missingNotice = null; }
     if (!missing.length) { onValid(form); return; }
-    missing.forEach(markInvalid);
+    missing.forEach((f) => markInvalid(f));   // not forEach(markInvalid): that passes the index as the message
     goTo(missing[0]);
     const list = h('ul', { class: 'notice-list' }, missing.map((f) => h('li', { 'data-for': f.dataset.key }, h('button', { type: 'button', class: 'notice-link', onclick: () => goTo(f) }, (f.querySelector('.field-label').firstChild.textContent || '').trim()))));
     const el = h('div', { class: 'notice', role: 'alert' }, h('div', { class: 'notice-head' }, h('span', null, 'Missing fields'), h('button', { class: 'notice-close', type: 'button', 'aria-label': 'Close', onclick: () => dismiss(el) }, '×')), list);
@@ -885,7 +896,7 @@ addEventListener('resize', () => openMenu && positionMenu(openMenu.btn, openMenu
 addEventListener('scroll', () => { if (!openMenu) return; const b = openMenu.btn.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) closeMenu(false); else positionMenu(openMenu.btn, openMenu.ul); }, true);
 
 /* ------------------------------------------------------------------ dialogs */
-function dialog(title, fields, { submit = 'Save', danger = false, note, onSubmit, content, wide }) {
+function dialog(title, fields, { submit = 'Save', danger = false, note, onSubmit, check, content, wide }) {
   const tid = 'dlg' + (++uid);
   const dlg = h('dialog', { class: 'dialog' + (wide ? ' dialog-wide' : ''), 'aria-labelledby': tid });
   const close = () => { dlg.close(); };
@@ -897,7 +908,10 @@ function dialog(title, fields, { submit = 'Save', danger = false, note, onSubmit
     h('div', { class: 'dialog-actions' },
       h('button', { type: 'button', class: 'button-secondary', onclick: close }, onSubmit ? 'Cancel' : 'Close'),
       onSubmit ? h('button', { type: 'submit', class: danger ? 'button-danger' : 'button' }, submit) : null));
-  if (onSubmit) attachValidation(form, (f) => { close(); onSubmit(f); });   // close first so toasts land on the page
+  // check runs with the dialog still open, so a value that is present but wrong can be marked on its own
+  // field; a false keeps the dialog (and everything typed into it) there. Once it passes, close first so
+  // toasts land on the page.
+  if (onSubmit) attachValidation(form, (f) => { if (check && check(f) === false) return; close(); onSubmit(f); });
   else form.addEventListener('submit', (e) => e.preventDefault());
   dlg.append(form); document.body.append(dlg);
   dlg.addEventListener('close', () => { if (missingNotice && dlg.contains(missingNotice)) missingNotice = null; dlg.remove(); });
@@ -992,7 +1006,7 @@ function viewFieldOp() {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const q = { t: val(form, 'idtype'), v: val(form, 'idval'), g: lc(val(form, 'given')), f: lc(val(form, 'family')), d: val(form, 'dob') };
-    if (!q.v && !q.g && !q.f && !q.d) { toast('Enter at least one detail'); return; }
+    if (!q.v && !q.g && !q.f && !q.d) { formProblem(form, 'Enter at least one detail to search', 'idval'); return; }
     const nameOk = (x) => (!q.g || lc(x.given) === q.g) && (!q.f || lc(x.family) === q.f);
     st.results = Object.values(D.N).filter((n) => n.status === 'confirmed' && idMatch(n, q.t, q.v)
       && (nameOk(n) || n.aliases.some(nameOk)) && (!q.d || n.dob === q.d)).slice(0, 10);
@@ -1313,9 +1327,10 @@ function nominalSection(n, editable) {
       field({ id: 'middle', label: 'Middle name', required: false }), field({ id: 'dob', label: 'Date of birth', type: 'date', required: false }),
       field({ id: 'sex', label: 'Sex', type: 'select', options: Object.entries(SEX), value: n.sex }), field({ id: 'eth', label: 'Ethnicity', type: 'select', required: false, options: ETHNICITY }),
       field({ id: 'nat', label: 'Nationality', required: false }), field({ id: 'nhs', label: 'NHS number', required: false }),
-      field({ id: 'used', label: 'Last used', type: 'date', value: TODAY })], { submit: 'Add', onSubmit: (f) => {
-      const nhs = digits(val(f, 'nhs')); if (nhs && !nhsOk(nhs)) { toast('NHS number not valid'); return; }
-      n.aliases.push({ given: val(f, 'given'), middle: val(f, 'middle'), family: val(f, 'family'), dob: val(f, 'dob'), sex: val(f, 'sex'), ethnicity: val(f, 'eth') || 'NS', nationality: val(f, 'nat'), nhs, lastUsed: val(f, 'used') });
+      field({ id: 'used', label: 'Last used', type: 'date', value: TODAY })], { submit: 'Add',
+      check: (f) => { const nhs = digits(val(f, 'nhs')); if (nhs && !nhsOk(nhs)) { fieldProblem(f, 'nhs', 'Not a valid NHS number'); return false; } },
+      onSubmit: (f) => {
+      n.aliases.push({ given: val(f, 'given'), middle: val(f, 'middle'), family: val(f, 'family'), dob: val(f, 'dob'), sex: val(f, 'sex'), ethnicity: val(f, 'eth') || 'NS', nationality: val(f, 'nat'), nhs: digits(val(f, 'nhs')), lastUsed: val(f, 'used') });
       done('Alias added', 'aliases'); } }) },
     { label: 'Add address', onClick: () => dialog('Add address', [field({ id: 'line1', label: 'Address' }), field({ id: 'post', label: 'Postcode' }),
       field({ id: 'type', label: 'Type', type: 'select', options: Object.entries(ADDR_TYPE), value: 'current' }), field({ id: 'known', label: 'Last known', type: 'date', value: TODAY })], { submit: 'Add', onSubmit: (f) => {
@@ -1324,8 +1339,10 @@ function nominalSection(n, editable) {
       done('Address added', 'addresses'); } }) },
     { label: 'Add identifier', onClick: () => dialog('Add identifier', [field({ id: 'type', label: 'Type', type: 'select', options: Object.entries(ID_TYPES) }),
       field({ id: 'platform', label: 'Platform', type: 'select', required: false, options: PLATFORMS }), field({ id: 'value', label: 'Number, address or handle' })],
-      { submit: 'Add', note: 'Platform is needed for social media.', onSubmit: (f) => {
-        const type = val(f, 'type'); if (type === 'social_media' && !val(f, 'platform')) { toast('Platform required'); return; }
+      { submit: 'Add', note: 'Platform is needed for social media.',
+        check: (f) => { if (val(f, 'type') === 'social_media' && !val(f, 'platform')) { fieldProblem(f, 'platform', 'Needed for a social media identifier'); return false; } },
+        onSubmit: (f) => {
+        const type = val(f, 'type');
         n.ids.push({ type, platform: type === 'social_media' ? val(f, 'platform') : '', value: val(f, 'value') }); done('Identifier added', 'identifiers'); } }) },
     { label: 'Update policing records', onClick: () => dialog('Policing records', D.lists.policing_index.filter((i) => i.active || n.policing[i.id]).map((i) => {
       const p = n.policing[i.id] || {};
@@ -1359,8 +1376,10 @@ function viewLists() {
   const k = S.params.list || 'fixation_object'; const items = D.lists[k];
   const seg = h('div', { class: 'segmented is-wrap', role: 'group', 'aria-label': 'List' }, Object.entries(LIST_NAMES).map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(k === v), onclick: () => go('lists', { list: v }) }, l)));
   const dup = (label, except) => items.some((i) => i !== except && lc(i.label) === lc(label));
-  const nameDialog = (title, it) => dialog(title, [field({ id: 'label', label: 'Name', value: it ? it.label : '' })], { submit: it ? 'Save' : 'Add', onSubmit: (f) => {
-    const label = val(f, 'label'); if (dup(label, it)) { toast('Already in the list'); return; }
+  const nameDialog = (title, it) => dialog(title, [field({ id: 'label', label: 'Name', value: it ? it.label : '' })], { submit: it ? 'Save' : 'Add',
+    check: (f) => { if (dup(val(f, 'label'), it)) { fieldProblem(f, 'label', 'Already in the list'); return false; } },
+    onSubmit: (f) => {
+    const label = val(f, 'label');
     if (it) { it.label = label; toast('Renamed'); } else { items.push({ id: 'i' + (++uid), label, active: true }); toast('Added'); } render(); } });
   return [head('Lists', [h('button', { class: 'button', type: 'button', onclick: () => nameDialog(`Add to ${LIST_NAMES[k].toLowerCase()}`) }, 'Add')]),
     meta('Items are retired, never deleted', 'Retired items stay on existing records'),
@@ -1455,12 +1474,16 @@ function viewResearch() {
   const drawBtn = h('button', { class: 'button-secondary', type: 'button', id: 'draw', style: 'min-height:36px', onclick: toggleDraw }, R.drawing ? 'Cancel' : 'Draw area');
   const clearBtn = h('button', { class: 'button-secondary', type: 'button', id: 'clear-area', style: 'min-height:36px', hidden: !R.area, onclick: () => { R.area = null; updateResearch(); } }, 'Clear area');
   const prev = h('label', null, h('input', { type: 'checkbox', checked: R.includePrev, onchange: (e) => { R.includePrev = e.target.checked; updateResearch(); } }), 'Previous addresses');
-  const saveName = h('input', { id: 'group-name', type: 'text', placeholder: 'Group name', 'aria-label': 'Group name' });
-  const saveForm = h('form', { class: 'save-group', id: 'save-group', hidden: !R.area, onsubmit: (e) => {
-    e.preventDefault(); const name = saveName.value.trim(); if (!name) { saveName.focus(); toast('Enter a group name'); return; }
+  const saveName = h('input', { class: 'field-input', id: 'group-name', type: 'text', placeholder: 'Group name', required: true });
+  // A real field, so a missing name goes through the same marking, notice and focus as every other
+  // required field rather than through a toast of its own.
+  const saveForm = h('form', { class: 'save-group', id: 'save-group', hidden: !R.area },
+    h('div', { class: 'field', 'data-key': 'name' }, h('label', { class: 'field-label visually-hidden', for: 'group-name' }, 'Group name'), saveName),
+    h('button', { class: 'button', type: 'submit', style: 'min-height:40px' }, 'Save group'));
+  attachValidation(saveForm, () => {
     const ids = [...new Set(areaPoints().map((p) => p.n.id))];
-    D.groups.unshift({ id: 'g' + (++uid), name, people: ids, area: R.area.map((p) => [p.lat, p.lng]), at: TODAY, shared: false }); toast('Group saved'); render();
-  } }, saveName, h('button', { class: 'button', type: 'submit', style: 'min-height:40px' }, 'Save group'));
+    D.groups.unshift({ id: 'g' + (++uid), name: saveName.value.trim(), people: ids, area: R.area.map((p) => [p.lat, p.lng]), at: TODAY, shared: false }); toast('Group saved'); render();
+  });
   return [head('Research'), meta('Read only', 'Every search is logged'),
     h('div', { class: 'research' },
       h('aside', { class: 'panel panel-pad filters', 'aria-label': 'Filters' }, seg, filters,
