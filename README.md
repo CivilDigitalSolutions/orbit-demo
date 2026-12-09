@@ -12,11 +12,12 @@ Use **View as** in the grey bar at the top to switch role:
 
 | Role | What to show |
 |---|---|
-| Case worker · Jo Smith | Work file, triage a referral (REF-000231: merge duplicate → accept into the existing case; REF-000232: accept → closed case reopened as episode 2), add updates and actions |
+| Case worker · Jo Smith | Work file; create a referral (Referrals → New referral, or from a case); triage a referral (REF-000231: merge duplicate → accept into the existing case; REF-000232: accept → closed case reopened as episode 2) — accept needs the review (concern level, consultant in charge, risk factors, decision makers, CTAP, THRIVE+); the nominal record on a case page (details, aliases, addresses, identifiers, policing records, history); add updates and actions |
 | Supervisor · Sam Lee | Team work files, change lead, retention hold, PDF export (FOI / SAR) and the export register |
 | Consultant · Dr Priya Nair | Close a case with outcome and ICD-10 closure report, reopen |
 | Researcher · Chris Doyle | Filter referrals or nominals, draw an area on the map (lasso), save groups; cases are read only |
-| Field operator · Riley Morgan | Phone-width referral flow: find the person (PNC/NHS no.), or add a new one, submit |
+| Field operator · Riley Morgan | Phone-width referral flow: find the person (PNC/NHS no.), or add a new one, submit. The form's sections follow the type of behaviour, and the object of fixation is a searchable list |
+| Org admin · Morgan Price | Lists, for objects of fixation, policing indices and risk factors: any item can be renamed or retired |
 
 The map is a drawing of a fictional town; live Orbit uses OS Maps.
 
@@ -46,7 +47,9 @@ git commit -am "Sync demo from Orbit" && git push   # to main → live in about 
 
 `sync-from-orbit.mjs` wraps Orbit's built page fragment in a full HTML document and points Leaflet at the copy in `site/vendor/leaflet/` (1.9.4, BSD-2-Clause), so the site does not depend on a script CDN.
 
-Current site built from Orbit commit `ce58b1b`.
+The wrapper also resets `[hidden]` to `display: none !important`. The prototype's `.form { display: grid }` beats the browser's own `[hidden]` rule, so without it the behaviour-dependent sections of the referral form (Communication, Approach) show before a type of behaviour is chosen. Orbit's sandbox supplies that reset itself.
+
+Current site built from Orbit commit `12e0cad`.
 
 ## Layout
 

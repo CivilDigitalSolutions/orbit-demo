@@ -7,7 +7,11 @@
 <meta name="description" content="Clickable demonstration of the Orbit referral and case management platform. All people, places and references are fictional.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>html, body { margin: 0; }</style>
+<style>html, body { margin: 0; }
+/* The prototype's .form sets display:grid, which beats the UA stylesheet's [hidden] rule, so
+   behaviour-dependent sections (Communication, Approach) would show before a type is chosen.
+   The artifact sandbox's own reset covers this; standing alone, the wrapper has to. */
+[hidden] { display: none !important; }</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
@@ -227,7 +231,40 @@ main { padding-block: 24px 64px; }
 .note { font: var(--text-sm); color: var(--muted); margin: 8px 0 0; }
 
 /* Definition list */
-.dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.dl { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.dl-qa { grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
+.dl-qa dt, .dl-qa dd { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.dl-qa dt { color: var(--text); font: var(--text-md); padding-right: 16px; }
+.dl-qa dd { text-align: right; }
+.qa { padding: 16px; border-bottom: 1px solid var(--border); }
+.qa:last-child { border-bottom: 0; }
+.qa h3 { font: 600 1rem/1.5rem var(--font); margin-bottom: 4px; }
+.form-title { font: var(--text-lg); }
+.person { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 480px) { .person { grid-template-columns: minmax(0, 1fr); } }
+.photo { width: 96px; height: 120px; display: grid; place-content: center; gap: 4px; text-align: center; background: var(--hover); border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--muted); }
+.photo span { font: 600 1.5rem/1 var(--font); }
+.photo-button { padding: 0; overflow: hidden; cursor: zoom-in; }
+.photo-button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.dialog-wide { width: min(720px, calc(100vw - 24px)); }
+.photo-large { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.photo-large img { max-width: 100%; max-height: calc(100vh - 220px); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.form-col { max-width: 720px; }
+.combo { position: relative; }
+.combo-list { position: absolute; z-index: 50; left: 0; right: 0; top: calc(100% + 4px); max-height: 240px; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow); }
+.combo-option, .combo-empty { display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 12px; }
+.combo-option { cursor: pointer; }
+.combo-option:hover, .combo-option.is-active { background: var(--hover); }
+.combo-option[aria-selected="true"] { font-weight: 600; }
+.combo-tick { width: 1em; color: var(--link); }
+.combo-empty { color: var(--muted); }
+.combo-chosen { list-style: none; margin: 4px 0 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.combo-chosen:empty { display: none; }
+.combo-chosen li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--tap); padding: 0 12px; border-bottom: 1px solid var(--border); }
+.combo-chosen li:last-child { border-bottom: 0; }
+.field.is-invalid .combo .field-input { border: 1px solid var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.photo small { font: var(--text-sm); }
 .dl dt { color: var(--muted); font: var(--text-sm); padding-top: 2px; }
 .dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
@@ -252,6 +289,8 @@ main { padding-block: 24px 64px; }
 :root[data-theme="dark"] .segmented button[aria-pressed="true"] { background: var(--action); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .segmented button[aria-pressed="true"] { background: var(--action); } }
 .segmented button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.segmented.is-wrap { display: flex; flex-wrap: wrap; width: auto; }
+.segmented.is-wrap button { flex: 1 1 auto; }
 
 /* Tables */
 .table { width: 100%; border-collapse: collapse; background: var(--surface); }
@@ -432,7 +471,48 @@ const ICD = [
 ];
 const icdTitle = (c) => (ICD.find((x) => x[0] === c) || [c, ''])[1];
 const OUTCOMES = { NFA: 'No further action', REF: 'Referred to specialist service', ENG: 'Engaged with support', MOV: 'Moved out of area' };
-const CONCERNS = ['Mental health', 'Substance use', 'Safeguarding', 'Exploitation', 'Other'];
+const BEHAVIOUR = { communication: 'Communication', approach: 'Approach to person, site or event', communication_and_approach: 'Both communication and approach', encounter: 'Encounter' };
+const BEHAVIOUR_SHORT = { communication: 'Communication', approach: 'Approach', communication_and_approach: 'Both', encounter: 'Encounter' };
+const CONCERN = { high: 'High', moderate: 'Moderate', low: 'Low' };
+const SEX = { female: 'Female', male: 'Male', unknown: 'Unknown' };
+const ETHNICITY = [  // police self-defined ethnicity (18+1)
+  ['W1', 'W1 White: English, Welsh, Scottish, Northern Irish or British'], ['W2', 'W2 White: Irish'], ['W3', 'W3 White: Gypsy or Irish Traveller'], ['W9', 'W9 White: any other'],
+  ['M1', 'M1 Mixed: White and Black Caribbean'], ['M2', 'M2 Mixed: White and Black African'], ['M3', 'M3 Mixed: White and Asian'], ['M9', 'M9 Mixed: any other'],
+  ['A1', 'A1 Asian: Indian'], ['A2', 'A2 Asian: Pakistani'], ['A3', 'A3 Asian: Bangladeshi'], ['A4', 'A4 Asian: Chinese'], ['A9', 'A9 Asian: any other'],
+  ['B1', 'B1 Black: Caribbean'], ['B2', 'B2 Black: African'], ['B9', 'B9 Black: any other'],
+  ['O2', 'O2 Other: Arab'], ['O9', 'O9 Other: any other'], ['NS', 'NS Not stated'],
+];
+// Drawn placeholder standing in for a custody-style photo (no real person)
+const SAMPLE_PHOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 375"><rect width="300" height="375" fill="#C9D3DE"/><rect y="300" width="300" height="75" fill="#AEBBCA"/><ellipse cx="150" cy="150" rx="62" ry="76" fill="#8A97A8"/><path d="M38 375c6-78 52-118 112-118s106 40 112 118z" fill="#6B7C93"/><path d="M92 120c4-46 32-70 58-70s56 22 60 70c-14-22-36-30-60-30s-44 8-58 30z" fill="#5A6B82"/></svg>');
+const ethLabel = (k) => (ETHNICITY.find((x) => x[0] === k) || [k, '—'])[1];
+const PLATFORMS = ['X', 'Facebook', 'Instagram', 'TikTok', 'YouTube', 'Snapchat', 'Telegram', 'WhatsApp', 'LinkedIn', 'Reddit', 'Other'];
+const ID_TYPES = { pnc_id: 'PNC ID', phone: 'Phone', email: 'Email', social_media: 'Social media', other: 'Other' };
+const HISTORY = [['violence', 'Violence (not necessarily conviction)'], ['harassment_stalking', 'Harassment or stalking (not necessarily conviction)'], ['threats', 'Threats (not necessarily conviction)'], ['weapon_use', 'Weapon use'], ['generic', 'Other information']];
+const HIST_ANSWER = { yes: 'Yes', no: 'No', unknown: 'Unknown' };
+const YN = [['yes', 'Yes'], ['no', 'No']];
+const NATURE = { concerning: 'Concerning', problematic: 'Problematic', violent: 'Violent' };
+const ADDR_TYPE = { current: 'Current', previous: 'Previous', other: 'Other' };
+// Referral form v1 (packages/forms/definitions/referral.v1.json), the Yes/No sections
+const FORM = {
+  communication: { title: 'Communication', when: ['communication', 'communication_and_approach'], yn: [
+    ['letters', 'Letters'], ['emails', 'Emails'], ['enclosures', 'Enclosures, packages or gifts'], ['telephone', 'Telephone'], ['fax', 'Fax'],
+    ['multiple_individuals', 'Individual communication with more than one person'], ['mass_mailing', 'Mass mailing to multiple recipients'],
+    ['blogs', 'Blogs'], ['web_page', 'Web page'], ['social_media', 'Social media site'], ['public_distribution', 'Public distribution of materials'],
+    ['spurious_complaint', 'Spurious complaint or legal action']] },
+  content: { title: 'Content', when: null, yn: [
+    ['direct_threat', 'Direct threat to harm the principal, site or people close to them (including threats to a political relationship)'],
+    ['indirect_threat', 'Indirect, veiled or conditional threat to the principal, site or people close to them'],
+    ['third_party_threat', 'Threat of any type about a third party'], ['incoherent', 'Incoherent, rambling or confused'],
+    ['demand_language', 'Demand language'], ['abusive_language', 'Abusive language'], ['anger', 'Anger or hostility'],
+    ['sexualised', 'Sexualised content'], ['amorous', 'Amorous feelings expressed'], ['help_requested', 'Requests for help'],
+    ['help_offered', 'Offers of help'], ['end_of_tether', 'End of tether language'], ['declared_intention', 'Declared intention to visit or take action']] },
+  approach: { title: 'Approach', when: ['approach', 'communication_and_approach', 'encounter'], yn: [
+    ['iconic_site', 'Turned up at an iconic site'], ['home', 'Turned up at a person’s home'], ['work_site', 'Turned up at another work-related site'],
+    ['event', 'Turned up at an event'], ['multiple_locations', 'Turned up at more than one location'], ['repeat_approach', 'More than one episode of approach'],
+    ['breach', 'Approach involved a breach']] },
+};
+const REVIEW_YN = [['previous_communications', 'Previous communications'], ['previous_approaches', 'Previous approaches'], ['same_focus', 'Same focus']];
+const LIST_NAMES = { fixation_object: 'Objects of fixation', policing_index: 'Policing indices', risk_factor: 'Risk factors' };
 const RISK = { low: 'Low', medium: 'Medium', high: 'High', very_high: 'Very high' };
 const REF_STATUS = { submitted: 'Submitted', in_triage: 'In triage', accepted: 'Accepted', rejected: 'Rejected' };
 const OPEN_REASON = { initial_referral: 'First referral', reopened_by_referral: 'Reopened by referral', manual_reopen: 'Reopened manually' };
@@ -444,34 +524,55 @@ const USERS = {
   sup: { id: 'sup', name: 'Sam Lee',       role: 'supervisor',     label: 'Supervisor' },
   con: { id: 'con', name: 'Dr Priya Nair', role: 'consultant',     label: 'Consultant' },
   res: { id: 'res', name: 'Chris Doyle',   role: 'researcher',     label: 'Researcher' },
+  adm: { id: 'adm', name: 'Morgan Price',  role: 'org_admin',      label: 'Org admin' },
 };
 const TEAM = ['cw', 'cw2', 'con', 'sup'];
-const ROLE_USER = { field_operator: 'fo', case_worker: 'cw', supervisor: 'sup', consultant: 'con', researcher: 'res' };
+const ROLE_USER = { field_operator: 'fo', case_worker: 'cw', supervisor: 'sup', consultant: 'con', researcher: 'res', org_admin: 'adm' };
 const uname = (id) => (USERS[id] ? USERS[id].name : 'System');
 
 /* ------------------------------------------------------------------ sample data (fictional) */
 function seed() {
   const N = {};
-  const nom = (o) => { N[o.id] = Object.assign({ status: 'confirmed', ids: [], aliases: [], addresses: [] }, o); };
-  const addr = (line1, postcode, lat, lng, type = 'current') => ({ type, line1, postcode, lat, lng });
-  nom({ id: 'n101', ref: 'NOM-000101', given: 'Jordan', family: 'Ashworth', dob: '1991-03-12', ids: [{ type: 'PNC ID', value: '2014/0187654T' }], addresses: [addr('14 Canal Street', 'NB1 4QT', 53.4815, -2.2432), addr('22 Ridge View', 'NB4 1TT', 53.4950, -2.2560, 'previous')] });
-  nom({ id: 'n102', ref: 'NOM-000102', given: 'Kerry', family: 'Doyle-Wade', dob: '1984-07-02', ids: [{ type: 'NHS number', value: '485 777 3456' }], addresses: [addr('3 Mill Lane', 'NB2 7HD', 53.4712, -2.2581)] });
-  nom({ id: 'n103', ref: 'NOM-000103', given: 'Tyler', family: 'Brennan', dob: '2003-11-21', ids: [{ type: 'PNC ID', value: '2021/0045123M' }], addresses: [addr('88 Hill Road', 'NB4 2LS', 53.4903, -2.2290), addr('5 Quay Side', 'NB1 3AB', 53.4790, -2.2475, 'previous')] });
-  nom({ id: 'n104', ref: 'NOM-000104', given: 'Amira', family: 'Hassan', dob: '1996-01-30', addresses: [addr('21 East Parade', 'NB3 9PF', 53.4840, -2.2205)] });
-  nom({ id: 'n105', ref: 'NOM-000105', given: 'Callum', family: 'Pierce', dob: '1979-09-09', ids: [{ type: 'PNC ID', value: '1998/0101987C' }], addresses: [addr('40 Weaver Close', 'NB2 6TR', 53.4689, -2.2512)] });
-  nom({ id: 'n106', ref: 'NOM-000106', given: 'Nadia', family: 'Kowalski', dob: '1988-12-15', addresses: [addr('9 Station Approach', 'NB1 1AA', 53.4775, -2.2390)] });
-  nom({ id: 'n107', ref: 'NOM-000107', given: 'Owen', family: 'Gallagher', dob: '2001-04-04', addresses: [addr('17 Orchard Row', 'NB4 5EN', 53.4932, -2.2405)] });
-  nom({ id: 'n108', ref: 'NOM-000108', given: 'Shannon', family: 'Clarke', dob: '1993-06-18', ids: [{ type: 'PNC ID', value: '2012/0099321H' }], addresses: [addr('2 Ferry Wharf', 'NB1 3XD', 53.4760, -2.2520)] });
-  nom({ id: 'n109', ref: 'NOM-000109', given: 'Marcus', family: 'Bell', dob: '1975-02-27', addresses: [addr('66 Long Acre', 'NB3 4GH', 53.4870, -2.2150)] });
-  nom({ id: 'n110', ref: 'NOM-000110', given: 'Leah', family: 'Thornton', dob: '2005-08-08', addresses: [addr('31 Bridge Street', 'NB1 4RS', 53.4805, -2.2465)] });
-  nom({ id: 'n111', ref: 'NOM-000111', given: 'Darren', family: 'Holt', dob: '1982-10-10', ids: [{ type: 'PNC ID', value: '2003/0076540P' }], addresses: [addr('12 Furnace Lane', 'NB2 8JW', 53.4668, -2.2380)] });
-  nom({ id: 'n112', ref: 'NOM-000112', given: 'Imogen', family: 'Rhys', dob: '1999-05-25', aliases: ['Immy Rhys'], addresses: [addr('7 Chapel Walk', 'NB4 3PP', 53.4885, -2.2510)] });
+  const nom = (o) => { N[o.id] = Object.assign({ status: 'confirmed', middle: '', sex: 'unknown', ethnicity: 'NS', nationality: 'GB', nhs: '', gp: null, ids: [], aliases: [], addresses: [], policing: {}, history: {} }, o); };
+  const addr = (line1, postcode, lat, lng, type = 'current', lastKnown = '2026-11-01') => ({ type, line1, postcode, lat, lng, lastKnown });
+  const pnc = (value) => ({ type: 'pnc_id', value });
+  nom({ id: 'n101', ref: 'NOM-000101', given: 'Jordan', middle: 'Lee', family: 'Ashworth', dob: '1991-03-12', sex: 'male', ethnicity: 'W1', nhs: '9434765919', photo: { src: SAMPLE_PHOTO, at: '2026-10-03', by: 'cw' },
+    gp: { name: 'Dr A Okoye', practice: 'Canal Street Medical Centre', address: '1 Canal Street, NB1 4QA', phone: '0161 555 0142' },
+    ids: [pnc('2014/0187654T'), { type: 'phone', value: '07700 900461' }, { type: 'email', value: 'j.ashworth91@example.com' }, { type: 'social_media', platform: 'X', value: '@jash_91' }, { type: 'social_media', platform: 'Facebook', value: 'jordan.ashworth.391' }],
+    aliases: [
+      { given: 'Jay', middle: '', family: 'Ashworth', dob: '1991-03-12', sex: 'male', ethnicity: 'W1', nationality: 'GB', nhs: '', lastUsed: '2026-09-14' },
+      { given: 'Jordan', middle: '', family: 'Ashe', dob: '1991-12-03', sex: 'male', ethnicity: 'W1', nationality: 'GB', nhs: '', lastUsed: '2023-02-01' },
+      { given: 'J', middle: '', family: 'Worth', dob: '', sex: 'male', ethnicity: 'NS', nationality: 'GB', nhs: '', lastUsed: '2019-06-20' }],
+    addresses: [addr('14 Canal Street', 'NB1 4QT', 53.4815, -2.2432, 'current', '2026-11-27'), addr('22 Ridge View', 'NB4 1TT', 53.4950, -2.2560, 'previous', '2024-08-01')],
+    policing: { pi1: { present: true, ref: '14/187654T' }, pi2: { present: true, ref: 'VM-2024-118' }, pi3: { present: true, ref: 'MH-0412' }, pi4: { present: false, ref: '' } },
+    history: { violence: { answer: 'yes', detail: 'Pushed a security officer at a constituency surgery, 2024. No charge.' }, harassment_stalking: { answer: 'yes', detail: 'Repeated visits to the MP’s office, 2025–2026.' }, threats: { answer: 'no', detail: '' }, weapon_use: { answer: 'no', detail: '' }, generic: { answer: 'unknown', detail: '' } } });
+  nom({ id: 'n102', ref: 'NOM-000102', given: 'Kerry', family: 'Doyle-Wade', dob: '1984-07-02', sex: 'female', ethnicity: 'W2', nationality: 'IE', nhs: '4857773456', addresses: [addr('3 Mill Lane', 'NB2 7HD', 53.4712, -2.2581)] });
+  nom({ id: 'n103', ref: 'NOM-000103', given: 'Tyler', family: 'Brennan', dob: '2003-11-21', sex: 'male', ethnicity: 'M1', ids: [pnc('2021/0045123M')], addresses: [addr('88 Hill Road', 'NB4 2LS', 53.4903, -2.2290), addr('5 Quay Side', 'NB1 3AB', 53.4790, -2.2475, 'previous', '2025-03-01')] });
+  nom({ id: 'n104', ref: 'NOM-000104', given: 'Amira', family: 'Hassan', dob: '1996-01-30', sex: 'female', ethnicity: 'O2', addresses: [addr('21 East Parade', 'NB3 9PF', 53.4840, -2.2205)] });
+  nom({ id: 'n105', ref: 'NOM-000105', given: 'Callum', family: 'Pierce', dob: '1979-09-09', sex: 'male', ethnicity: 'W1', ids: [pnc('1998/0101987C')], addresses: [addr('40 Weaver Close', 'NB2 6TR', 53.4689, -2.2512)] });
+  nom({ id: 'n106', ref: 'NOM-000106', given: 'Nadia', family: 'Kowalski', dob: '1988-12-15', sex: 'female', ethnicity: 'W9', nationality: 'PL', addresses: [addr('9 Station Approach', 'NB1 1AA', 53.4775, -2.2390)] });
+  nom({ id: 'n107', ref: 'NOM-000107', given: 'Owen', family: 'Gallagher', dob: '2001-04-04', sex: 'male', ethnicity: 'W1', addresses: [addr('17 Orchard Row', 'NB4 5EN', 53.4932, -2.2405)] });
+  nom({ id: 'n108', ref: 'NOM-000108', given: 'Shannon', family: 'Clarke', dob: '1993-06-18', sex: 'female', ethnicity: 'B1', ids: [pnc('2012/0099321H')], addresses: [addr('2 Ferry Wharf', 'NB1 3XD', 53.4760, -2.2520)] });
+  nom({ id: 'n109', ref: 'NOM-000109', given: 'Marcus', family: 'Bell', dob: '1975-02-27', sex: 'male', ethnicity: 'B2', addresses: [addr('66 Long Acre', 'NB3 4GH', 53.4870, -2.2150)] });
+  nom({ id: 'n110', ref: 'NOM-000110', given: 'Leah', family: 'Thornton', dob: '2005-08-08', sex: 'female', ethnicity: 'W1', addresses: [addr('31 Bridge Street', 'NB1 4RS', 53.4805, -2.2465)] });
+  nom({ id: 'n111', ref: 'NOM-000111', given: 'Darren', family: 'Holt', dob: '1982-10-10', sex: 'male', ethnicity: 'W1', ids: [pnc('2003/0076540P')], addresses: [addr('12 Furnace Lane', 'NB2 8JW', 53.4668, -2.2380)] });
+  nom({ id: 'n112', ref: 'NOM-000112', given: 'Imogen', family: 'Rhys', dob: '1999-05-25', sex: 'female', ethnicity: 'A4', aliases: [{ given: 'Immy', middle: '', family: 'Rhys', dob: '1999-05-25', sex: 'female', ethnicity: 'A4', nationality: 'GB', nhs: '', lastUsed: '2026-10-30' }], addresses: [addr('7 Chapel Walk', 'NB4 3PP', 53.4885, -2.2510)] });
   // Provisional people from referrals waiting in triage
-  nom({ id: 'n113', ref: 'NOM-000113', given: 'Jordon', family: 'Ashworth', dob: '1991-03-12', status: 'provisional', addresses: [addr('14 Canal St', 'NB1 4QT', 53.4815, -2.2432)] });
-  nom({ id: 'n114', ref: 'NOM-000114', given: 'Ben', family: 'Okafor', dob: '1990-01-14', status: 'provisional', addresses: [addr('4 Tannery Yard', 'NB2 3LD', 53.4725, -2.2300)] });
+  nom({ id: 'n113', ref: 'NOM-000113', given: 'Jordon', family: 'Ashworth', dob: '1991-03-12', status: 'provisional', addresses: [addr('14 Canal St', 'NB1 4QT', 53.4815, -2.2432, 'current', '2026-11-29')] });
+  nom({ id: 'n114', ref: 'NOM-000114', given: 'Ben', family: 'Okafor', dob: '1990-01-14', status: 'provisional', addresses: [addr('4 Tannery Yard', 'NB2 3LD', 53.4725, -2.2300, 'current', '2026-11-30')] });
+
+  const item = (id, label) => ({ id, label, active: true });
+  const lists = {
+    policing_index: [item('pi1', 'PNC'), item('pi2', 'Violence marker'), item('pi3', 'Mental health marker'), item('pi4', 'Firearms licence')],
+    // Police, Royal, Religious are the defaults; this organisation has added the rest
+    fixation_object: [item('f1', 'Police'), item('f3', 'Royal'), item('f4', 'Religious'), item('f2', 'MP'), item('f5', 'Ex MP'), item('f6', 'Cabinet'), item('f7', 'Local councillor'), item('f8', 'Judiciary')],
+    risk_factor: [item('k1', 'Grievance'), item('k2', 'Escalation'), item('k3', 'Mental illness'), item('k4', 'Social isolation'), item('k5', 'Access to weapons'), item('k6', 'Recent loss')],
+  };
+  lists.fixation_object.push(Object.assign(item('f9', 'Mayor (2024 visit)'), { active: false }));
 
   const R = [];
-  const ref = (o) => R.push(Object.assign({ channel: 'mobile', submittedBy: 'fo', immediateRisk: 'No', location: '', triageOwner: null, decidedBy: null, decidedAt: null, decisionReason: null, caseId: null, isNew: false }, o));
+  const review = (concern, rationale, o) => Object.assign({ concern, rationale, risks: [], prev: { previous_communications: 'no', previous_approaches: 'no', same_focus: 'no' }, consultant: 'con', deciders: ['cw', 'con'], others: '', ctap: 'yes', ctapWho: '', thrive: '' }, o || {});
+  const ref = (o) => R.push(Object.assign({ channel: 'mobile', submittedBy: 'fo', behaviour: 'communication', fixations: ['f2'], yes: [], count: 1, approachCount: 1, nature: 'concerning', whereWhat: '', crimeRef: '', mh: 'no', bwv: '', triageOwner: null, decidedBy: null, decidedAt: null, decisionReason: null, caseId: null, isNew: false, review: null }, o, { incidentOn: o.incidentOn || o.submittedAt }));
   const C = [];
   const cs = (o) => C.push(Object.assign({ status: 'open', members: [], updates: [], actions: [], risks: [], intel: [], hold: null }, o));
   const ep = (no, opened, reason, referralRef, closed) => Object.assign({ no, opened, openedBy: 'cw', reason, referralRef }, closed || {});
@@ -479,36 +580,36 @@ function seed() {
   let aid = 0; const act = (title, assignees, due, status = 'open') => ({ id: 'a' + (++aid), title, assignees, due, status });
 
   // CASE-000041 Jordan Ashworth: closed once, reopened
-  ref({ id: 'r118', ref: 'REF-000118', nominalId: 'n101', status: 'accepted', submittedAt: '2025-01-12', concern: 'Mental health', reason: 'Found in distress near the canal. Says he has stopped taking medication.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2025-01-14', caseId: 'c41' });
-  ref({ id: 'r207', ref: 'REF-000207', nominalId: 'n101', status: 'accepted', submittedAt: '2026-09-30', concern: 'Mental health', reason: 'Neighbour reports he has not left the flat for a week.', immediateRisk: 'Yes', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-10-02', caseId: 'c41' });
+  ref({ id: 'r118', ref: 'REF-000118', nominalId: 'n101', status: 'accepted', submittedAt: '2025-01-12', incidentOn: '2025-01-08', yes: ['letters', 'emails', 'demand_language', 'anger'], count: 14, summary: 'Letters and emails to the MP’s office demanding she reopen his housing case. Tone increasingly hostile.', whereWhat: 'Constituency office, December to January. Fourteen items.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2025-01-14', caseId: 'c41', review: review('moderate', 'Grievance, no threat yet.', { risks: ['k1'] }) });
+  ref({ id: 'r207', ref: 'REF-000207', nominalId: 'n101', status: 'accepted', behaviour: 'communication_and_approach', submittedAt: '2026-09-30', incidentOn: '2026-09-28', yes: ['emails', 'demand_language', 'anger', 'end_of_tether', 'work_site', 'repeat_approach', 'declared_intention'], count: 40, approachCount: 2, nature: 'problematic', summary: 'Turned up at the constituency office after 40 emails. Refused to leave until police attended.', whereWhat: 'Constituency office, Bridge Street, 28 Sep, 14:10.', crimeRef: '01/88214/26', mh: 'yes', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-10-02', caseId: 'c41', review: review('high', 'Escalation from letters to approach. End of tether language.', { risks: ['k1', 'k2', 'k3'], prev: { previous_communications: 'yes', previous_approaches: 'no', same_focus: 'yes' }, ctapWho: 'Jo Smith, Dr Priya Nair, PS Rowe', thrive: 'Threat: moderate. Harm: to principal and staff. Risk: escalating. Investigation: crime recorded. Vulnerability: mental health. Engagement: GP.' }) });
   cs({ id: 'c41', ref: 'CASE-000041', nominalId: 'n101', lead: 'cw', members: ['cw', 'cw2'],
-    episodes: [ep(1, '2025-01-14', 'initial_referral', 'REF-000118', closedBy('2025-06-03', 'ENG', 'F32', 'Engaged with talking therapies. Risk reduced and stable for three months.')), ep(2, '2026-10-02', 'reopened_by_referral', 'REF-000207')],
-    risks: [{ at: '2025-01-15', by: 'cw', referralRef: 'REF-000118', level: 'medium', summary: 'Low mood, no plan.' }, { at: '2026-10-03', by: 'cw', referralRef: 'REF-000207', level: 'high', summary: 'Isolating, not eating, previous episode.' }],
+    episodes: [ep(1, '2025-01-14', 'initial_referral', 'REF-000118', closedBy('2025-06-03', 'ENG', 'F32', 'Engaged with talking therapies. Communications stopped for three months.')), ep(2, '2026-10-02', 'reopened_by_referral', 'REF-000207')],
+    risks: [{ at: '2025-01-15', by: 'cw', referralRef: 'REF-000118', level: 'medium', summary: 'Grievance, no plan.' }, { at: '2026-10-03', by: 'cw', referralRef: 'REF-000207', level: 'high', summary: 'Escalated to approach. Isolating, not eating.' }],
     intel: [{ at: '2026-10-04', by: 'cw2', source: 'Police', result: 'No new incidents.' }],
     updates: [
       { at: '2026-11-27', by: 'cw2', type: 'Contact', body: 'Home visit. Engaging, agreed to see GP.' },
-      { at: '2026-11-20', by: 'cw', type: 'Note', body: 'Strategy meeting arranged with housing and GP surgery.' },
+      { at: '2026-11-20', by: 'cw', type: 'Note', body: 'Strategy meeting arranged with the MP’s office and GP surgery.' },
       { at: '2026-10-02', by: null, type: 'System', body: 'Case reopened from REF-000207.' },
     ],
-    actions: [act('Contact GP', ['cw', 'cw2'], '2026-12-02'), act('Home visit', ['cw2'], '2026-12-05', 'in_progress'), act('Strategy meeting', ['cw', 'sup'], '2026-12-09'), act('Housing referral', ['cw'], '2026-11-10', 'done')] });
+    actions: [act('Contact GP', ['cw', 'cw2'], '2026-12-02'), act('Home visit', ['cw2'], '2026-12-05', 'in_progress'), act('Strategy meeting', ['cw', 'sup'], '2026-12-09'), act('Brief MP’s office', ['cw'], '2026-11-10', 'done')] });
 
   // CASE-000042 Kerry Doyle-Wade: closed
-  ref({ id: 'r162', ref: 'REF-000162', nominalId: 'n102', status: 'accepted', submittedAt: '2025-11-01', concern: 'Substance use', reason: 'Intoxicated at bus station, repeated calls this month.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2025-11-03', caseId: 'c42' });
+  ref({ id: 'r162', ref: 'REF-000162', nominalId: 'n102', status: 'accepted', fixations: ['f7'], submittedAt: '2025-11-01', yes: ['telephone', 'incoherent'], count: 30, summary: 'Daily voicemails to the councillor’s office, rambling and confused.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2025-11-03', caseId: 'c42', review: review('low', 'Nuisance, no threat. Possible alcohol use.') });
   cs({ id: 'c42', ref: 'CASE-000042', nominalId: 'n102', status: 'closed', lead: 'cw2', members: ['cw2'],
     episodes: [ep(1, '2025-11-03', 'initial_referral', 'REF-000162', closedBy('2026-05-20', 'REF', 'F10', 'Transferred to the community alcohol team.'))],
     risks: [{ at: '2025-11-04', by: 'cw2', referralRef: 'REF-000162', level: 'medium', summary: 'Self-neglect, alcohol.' }],
     updates: [{ at: '2026-05-20', by: null, type: 'System', body: 'Case closed.' }] });
 
   // CASE-000043 Tyler Brennan
-  ref({ id: 'r189', ref: 'REF-000189', nominalId: 'n103', status: 'accepted', submittedAt: '2026-08-09', concern: 'Exploitation', reason: 'Seen with older males at the quay late at night. Phone with unknown contacts.', immediateRisk: 'Yes', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-08-11', caseId: 'c43' });
+  ref({ id: 'r189', ref: 'REF-000189', nominalId: 'n103', status: 'accepted', behaviour: 'approach', fixations: ['f1'], submittedAt: '2026-08-09', incidentOn: '2026-08-07', yes: ['home', 'repeat_approach', 'anger'], approachCount: 2, nature: 'concerning', summary: 'Filmed outside the Chief Constable’s home on two evenings.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-08-11', caseId: 'c43', review: review('high', 'Approach to a home address, repeated.', { risks: ['k1', 'k2'] }) });
   cs({ id: 'c43', ref: 'CASE-000043', nominalId: 'n103', lead: 'cw', members: ['cw'],
     episodes: [ep(1, '2026-08-11', 'initial_referral', 'REF-000189')],
-    risks: [{ at: '2026-08-12', by: 'cw', referralRef: 'REF-000189', level: 'high', summary: 'Indicators of criminal exploitation.' }],
-    updates: [{ at: '2026-11-18', by: 'cw', type: 'Decision', body: 'Refer to exploitation panel.' }],
-    actions: [act('Request school records', ['cw'], '2026-11-28'), act('Exploitation panel', ['cw', 'sup'], '2026-12-04')] });
+    risks: [{ at: '2026-08-12', by: 'cw', referralRef: 'REF-000189', level: 'high', summary: 'Fixed on a police grievance.' }],
+    updates: [{ at: '2026-11-18', by: 'cw', type: 'Decision', body: 'Refer to multi-agency panel.' }],
+    actions: [act('Request police records', ['cw'], '2026-11-28'), act('Multi-agency panel', ['cw', 'sup'], '2026-12-04')] });
 
   // CASE-000044 Amira Hassan
-  ref({ id: 'r201', ref: 'REF-000201', nominalId: 'n104', status: 'accepted', channel: 'desktop', submittedBy: 'cw2', submittedAt: '2026-09-12', concern: 'Safeguarding', reason: 'Disclosed threats from a family member.', immediateRisk: 'Yes', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-09-12', caseId: 'c44' });
+  ref({ id: 'r201', ref: 'REF-000201', nominalId: 'n104', status: 'accepted', channel: 'desktop', submittedBy: 'cw2', fixations: ['f4'], submittedAt: '2026-09-12', yes: ['social_media', 'indirect_threat', 'anger'], count: 12, summary: 'Social media posts naming the bishop, with conditional threats.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-09-12', caseId: 'c44', review: review('high', 'Conditional threats.') });
   cs({ id: 'c44', ref: 'CASE-000044', nominalId: 'n104', lead: 'cw2', members: ['cw2', 'con'],
     episodes: [ep(1, '2026-09-12', 'initial_referral', 'REF-000201')],
     risks: [{ at: '2026-09-12', by: 'cw2', referralRef: 'REF-000201', level: 'very_high', summary: 'Credible threats. Safety plan in place.' }],
@@ -516,73 +617,72 @@ function seed() {
     actions: [act('Safety plan review', ['cw2', 'con'], '2026-12-01')] });
 
   // CASE-000045 Callum Pierce: closed
-  ref({ id: 'r071', ref: 'REF-000071', nominalId: 'n105', status: 'accepted', submittedAt: '2024-01-30', concern: 'Mental health', reason: 'Hearing voices, frightened to go home.', decidedBy: 'cw', decidedAt: '2024-02-01', triageOwner: 'cw', caseId: 'c45' });
+  ref({ id: 'r071', ref: 'REF-000071', nominalId: 'n105', status: 'accepted', fixations: ['f3'], submittedAt: '2024-01-30', yes: ['letters', 'enclosures', 'amorous'], count: 25, summary: 'Believes he is engaged to a member of the royal family. Gifts sent ahead of the visit.', decidedBy: 'cw', decidedAt: '2024-02-01', triageOwner: 'cw', caseId: 'c45', review: review('moderate', 'Amorous fixation, no threat.') });
   cs({ id: 'c45', ref: 'CASE-000045', nominalId: 'n105', status: 'closed', lead: 'cw', members: ['cw'],
     episodes: [ep(1, '2024-02-01', 'initial_referral', 'REF-000071', closedBy('2025-11-18', 'REF', 'F20', 'Under the care of the early intervention team.'))],
     risks: [{ at: '2024-02-02', by: 'cw', referralRef: 'REF-000071', level: 'medium', summary: 'Psychotic symptoms, no harm to others.' }] });
 
   // CASE-000046 Nadia Kowalski
-  ref({ id: 'r214', ref: 'REF-000214', nominalId: 'n106', status: 'accepted', submittedAt: '2026-10-20', concern: 'Mental health', reason: 'Panic attacks at the station. Asked for help.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-10-21', caseId: 'c46' });
+  ref({ id: 'r214', ref: 'REF-000214', nominalId: 'n106', status: 'accepted', behaviour: 'encounter', submittedAt: '2026-10-20', yes: ['event', 'help_requested'], summary: 'Approached the MP at a station event, asking for help with a court case.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-10-21', caseId: 'c46', review: review('low', 'Help seeking. No hostility.') });
   cs({ id: 'c46', ref: 'CASE-000046', nominalId: 'n106', lead: 'cw', members: ['cw'],
     episodes: [ep(1, '2026-10-21', 'initial_referral', 'REF-000214')],
     risks: [{ at: '2026-10-22', by: 'cw', referralRef: 'REF-000214', level: 'low', summary: 'Anxiety. Good support network.' }],
     actions: [act('Signpost to talking therapies', ['cw'], '2026-12-03')] });
 
   // CASE-000047 Owen Gallagher: closed + a rejected referral
-  ref({ id: 'r140', ref: 'REF-000140', nominalId: 'n107', status: 'accepted', submittedAt: '2025-09-08', concern: 'Mental health', reason: 'Recent bereavement, not coping.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2025-09-10', caseId: 'c47' });
-  ref({ id: 'r199', ref: 'REF-000199', nominalId: 'n107', status: 'rejected', submittedAt: '2026-08-29', concern: 'Other', reason: 'Noise complaint.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-09-01', decisionReason: 'Not within service criteria.' });
+  ref({ id: 'r140', ref: 'REF-000140', nominalId: 'n107', status: 'accepted', fixations: ['f7'], submittedAt: '2025-09-08', yes: ['letters', 'spurious_complaint'], count: 9, summary: 'Spurious legal claims against the town hall after a bereavement.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2025-09-10', caseId: 'c47', review: review('low', 'Grief reaction.') });
+  ref({ id: 'r199', ref: 'REF-000199', nominalId: 'n107', status: 'rejected', fixations: ['f7'], submittedAt: '2026-08-29', yes: ['letters'], summary: 'One complaint letter about bin collections.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-09-01', decisionReason: 'Not within service criteria.', review: review('low', 'Routine complaint.') });
   cs({ id: 'c47', ref: 'CASE-000047', nominalId: 'n107', status: 'closed', lead: 'cw2', members: ['cw2'],
     episodes: [ep(1, '2025-09-10', 'initial_referral', 'REF-000140', closedBy('2026-02-11', 'ENG', 'F43', 'Completed bereavement support. No ongoing concerns.'))],
     risks: [{ at: '2025-09-11', by: 'cw2', referralRef: 'REF-000140', level: 'low', summary: 'Grief reaction.' }] });
 
   // CASE-000048 Shannon Clarke
-  ref({ id: 'r220', ref: 'REF-000220', nominalId: 'n108', status: 'accepted', submittedAt: '2026-11-04', concern: 'Substance use', reason: 'Overdose last weekend. Discharged from A&E.', immediateRisk: 'Yes', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-11-05', caseId: 'c48' });
+  ref({ id: 'r220', ref: 'REF-000220', nominalId: 'n108', status: 'accepted', behaviour: 'approach', fixations: ['f3'], submittedAt: '2026-11-04', incidentOn: '2026-11-03', yes: ['event', 'iconic_site', 'breach'], nature: 'problematic', summary: 'Breached the cordon during the royal visit.', crimeRef: '01/90311/26', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-11-05', caseId: 'c48', review: review('moderate', 'Breach, but no hostility.') });
   cs({ id: 'c48', ref: 'CASE-000048', nominalId: 'n108', lead: 'cw2', members: ['cw2'],
     episodes: [ep(1, '2026-11-05', 'initial_referral', 'REF-000220')],
-    risks: [{ at: '2026-11-05', by: 'cw2', referralRef: 'REF-000220', level: 'medium', summary: 'Recent overdose, now engaging.' }],
+    risks: [{ at: '2026-11-05', by: 'cw2', referralRef: 'REF-000220', level: 'medium', summary: 'Impulsive, now engaging.' }],
     actions: [act('Drug service appointment', ['cw2'], '2026-12-06', 'in_progress')] });
 
   // CASE-000049 Marcus Bell: closed
-  ref({ id: 'r031', ref: 'REF-000031', nominalId: 'n109', status: 'accepted', submittedAt: '2023-11-29', concern: 'Mental health', reason: 'Constant worry, unable to work.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2023-12-01', caseId: 'c49' });
+  ref({ id: 'r031', ref: 'REF-000031', nominalId: 'n109', status: 'accepted', fixations: ['f6'], submittedAt: '2023-11-29', yes: ['emails', 'mass_mailing', 'incoherent'], count: 300, summary: 'Hundreds of emails to cabinet ministers about a pension dispute.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2023-12-01', caseId: 'c49', review: review('low', 'Volume, no threat.') });
   cs({ id: 'c49', ref: 'CASE-000049', nominalId: 'n109', status: 'closed', lead: 'cw', members: ['cw'],
-    episodes: [ep(1, '2023-12-01', 'initial_referral', 'REF-000031', closedBy('2024-08-22', 'NFA', 'F41', 'Symptoms resolved with GP support.'))],
+    episodes: [ep(1, '2023-12-01', 'initial_referral', 'REF-000031', closedBy('2024-08-22', 'NFA', 'F41', 'Communications stopped with GP support.'))],
     risks: [{ at: '2023-12-02', by: 'cw', referralRef: 'REF-000031', level: 'low', summary: 'Anxiety.' }] });
 
   // CASE-000050 Leah Thornton
-  ref({ id: 'r226', ref: 'REF-000226', nominalId: 'n110', status: 'accepted', submittedAt: '2026-11-17', concern: 'Exploitation', reason: 'Missing from home twice this month.', immediateRisk: 'Yes', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-11-18', caseId: 'c50' });
+  ref({ id: 'r226', ref: 'REF-000226', nominalId: 'n110', status: 'accepted', behaviour: 'communication_and_approach', submittedAt: '2026-11-17', yes: ['social_media', 'amorous', 'sexualised', 'home'], count: 60, nature: 'concerning', summary: 'Messages to the MP, then waited outside her home.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-11-18', caseId: 'c50', review: review('high', 'Approach to home after amorous messages.', { risks: ['k2', 'k4'] }) });
   cs({ id: 'c50', ref: 'CASE-000050', nominalId: 'n110', lead: 'cw', members: ['cw', 'sup'],
     episodes: [ep(1, '2026-11-18', 'initial_referral', 'REF-000226')],
-    risks: [{ at: '2026-11-18', by: 'cw', referralRef: 'REF-000226', level: 'high', summary: 'Missing episodes, older associates.' }],
-    actions: [act('Return home interview', ['cw'], '2026-12-01')] });
+    risks: [{ at: '2026-11-18', by: 'cw', referralRef: 'REF-000226', level: 'high', summary: 'Amorous fixation, approach to home.' }],
+    actions: [act('Safeguarding visit', ['cw'], '2026-12-01')] });
 
   // CASE-000051 Darren Holt: closed, on retention hold
-  ref({ id: 'r170', ref: 'REF-000170', nominalId: 'n111', status: 'accepted', submittedAt: '2026-01-08', concern: 'Mental health', reason: 'Threatened self-harm at the job centre.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-01-10', caseId: 'c51' });
+  ref({ id: 'r170', ref: 'REF-000170', nominalId: 'n111', status: 'accepted', submittedAt: '2026-01-08', yes: ['telephone', 'end_of_tether', 'demand_language'], count: 6, summary: 'Threatened self-harm on the phone to the MP’s office unless she calls him.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2026-01-10', caseId: 'c51', review: review('high', 'End of tether language.') });
   cs({ id: 'c51', ref: 'CASE-000051', nominalId: 'n111', status: 'closed', lead: 'cw', members: ['cw'],
     episodes: [ep(1, '2026-01-10', 'initial_referral', 'REF-000170', closedBy('2026-08-30', 'NFA', 'F32', 'Stable for four months. Discharged to GP.'))],
     risks: [{ at: '2026-01-11', by: 'cw', referralRef: 'REF-000170', level: 'high', summary: 'Self-harm threats.' }],
     hold: { reason: 'Open request FOI-2026-0042', by: 'sup', at: '2026-11-02' } });
 
   // CASE-000052 Imogen Rhys: reopened
-  ref({ id: 'r090', ref: 'REF-000090', nominalId: 'n112', status: 'accepted', submittedAt: '2024-03-29', concern: 'Mental health', reason: 'Low mood after leaving university.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2024-04-01', caseId: 'c52' });
-  ref({ id: 'r228', ref: 'REF-000228', nominalId: 'n112', status: 'accepted', submittedAt: '2026-11-21', concern: 'Mental health', reason: 'Recurrence of low mood, GP concerned.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-11-22', caseId: 'c52' });
+  ref({ id: 'r090', ref: 'REF-000090', nominalId: 'n112', status: 'accepted', fixations: ['f5'], submittedAt: '2024-03-29', yes: ['blogs', 'web_page', 'incoherent'], count: 20, summary: 'Blog posts about a former MP, conspiracy themes.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2024-04-01', caseId: 'c52', review: review('low', 'Online only.') });
+  ref({ id: 'r228', ref: 'REF-000228', nominalId: 'n112', status: 'accepted', fixations: ['f5'], submittedAt: '2026-11-21', yes: ['blogs', 'social_media', 'indirect_threat'], count: 35, summary: 'Posts resumed, now mentioning his home town.', triageOwner: 'cw2', decidedBy: 'cw2', decidedAt: '2026-11-22', caseId: 'c52', review: review('moderate', 'Recurrence with veiled threat.', { prev: { previous_communications: 'yes', previous_approaches: 'no', same_focus: 'yes' } }) });
   cs({ id: 'c52', ref: 'CASE-000052', nominalId: 'n112', lead: 'cw2', members: ['cw2'],
     episodes: [ep(1, '2024-04-01', 'initial_referral', 'REF-000090', closedBy('2024-10-15', 'ENG', 'F33', 'Responded well to treatment.')), ep(2, '2026-11-22', 'reopened_by_referral', 'REF-000228')],
     risks: [{ at: '2026-11-22', by: 'cw2', referralRef: 'REF-000228', level: 'medium', summary: 'Recurrent depression.' }],
     actions: [act('Joint visit with GP', ['cw2', 'con'], '2026-12-08')] });
 
   // Waiting for triage
-  ref({ id: 'r231', ref: 'REF-000231', nominalId: 'n113', status: 'submitted', submittedAt: '2026-11-29', isNew: true, concern: 'Mental health', reason: 'Sitting on the bridge parapet. Talked down, says he is struggling again.', immediateRisk: 'Yes', location: 'Canal bridge, Bridge Street' });
-  ref({ id: 'r232', ref: 'REF-000232', nominalId: 'n102', status: 'submitted', submittedAt: '2026-11-29', concern: 'Substance use', reason: 'Found intoxicated in Mill Lane, minor head injury.', location: 'Mill Lane' });
-  ref({ id: 'r233', ref: 'REF-000233', nominalId: 'n114', status: 'submitted', submittedAt: '2026-11-30', isNew: true, concern: 'Safeguarding', reason: 'Living in an unheated unit at the yard. Says he owes money to the landlord.', location: 'Tannery Yard' });
+  ref({ id: 'r231', ref: 'REF-000231', nominalId: 'n113', status: 'submitted', behaviour: 'approach', fixations: ['f2'], submittedAt: '2026-11-29', incidentOn: '2026-11-29', isNew: true, yes: ['event', 'iconic_site', 'anger'], nature: 'concerning', summary: 'Climbed onto the town hall steps during the remembrance service, shouting at the MP.', whereWhat: 'Town hall, 11:05. Removed by stewards.', bwv: 'https://evidence.example.test/v/88412' });
+  ref({ id: 'r232', ref: 'REF-000232', nominalId: 'n102', status: 'submitted', fixations: ['f7'], submittedAt: '2026-11-29', yes: ['telephone', 'third_party_threat'], count: 8, summary: 'Voicemails resumed, now mentioning the councillor’s children.' });
+  ref({ id: 'r233', ref: 'REF-000233', nominalId: 'n114', status: 'submitted', fixations: ['f4'], submittedAt: '2026-11-30', isNew: true, yes: ['letters', 'enclosures', 'indirect_threat'], count: 3, summary: 'Letters with photos of the bishop’s house enclosed.' });
 
   return {
-    N, R, C,
+    N, R, C, lists,
     exports: [{ ref: 'EXP-000006', requestRef: 'FOI-2026-0042', basis: 'FOI', scope: 'Case', target: 'CASE-000051', by: 'sup', at: '2026-11-03', status: 'Ready', pages: 12, sha: hex(64), downloads: 1, reason: 'FOI disclosure request' }],
     groups: [],
     counters: { NOM: 115, REF: 234, CASE: 53, EXP: 7 },
   };
 }
-
 let D = seed();
 const S = { role: 'case_worker', view: 'workfile', params: {}, fo: { step: 'search' }, research: { mode: 'referrals', area: null, includePrev: false, drawing: false, filters: {} }, cases: 'open' };
 const me = () => USERS[ROLE_USER[S.role]];
@@ -623,6 +723,7 @@ function toast(text) {
 let missingNotice = null;
 function controlsOf(f) { return [...f.querySelectorAll('input, select, textarea')].filter((c) => !c.disabled); }
 function isMissing(f) {
+  if (f.hasAttribute('data-multi')) { const box = f.querySelector('[role="combobox"]'); return !box.disabled && box.required && !f.querySelector('input[type="hidden"]'); }
   const cs = controlsOf(f); const req = cs.filter((c) => c.required);
   if (!req.length) return false;
   if (req.some((c) => c.type === 'radio' || c.type === 'checkbox')) return !cs.some((c) => c.checked);
@@ -682,6 +783,46 @@ function field(o) {
   if (o.value && o.type === 'textarea') control.value = o.value;
   return h('div', { class: 'field', 'data-key': o.id }, label('label', { for: id }), control);
 }
+function multiSearch(o) {
+  const iid = 'f-' + o.id, lid = 'lb-' + o.id; let sel = [...(o.selected || [])]; let active = -1;
+  const req = o.required !== false;
+  const input = h('input', { class: 'field-input', id: iid, type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': lid, autocomplete: 'off', placeholder: 'Type to search', required: req });
+  const list = h('ul', { class: 'combo-list', id: lid, role: 'listbox', 'aria-label': o.label, 'aria-multiselectable': 'true', hidden: true });
+  const chosen = h('ul', { class: 'combo-chosen', 'aria-label': `Selected: ${o.label}` });
+  const store = h('div', { hidden: true });
+  const label = (v) => (o.options.find((x) => x[0] === v) || [v, v])[1];
+  const matches = () => o.options.filter(([, l]) => lc(l).includes(lc(input.value)));
+  const open = () => { list.hidden = false; input.setAttribute('aria-expanded', 'true'); draw(); };
+  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
+  const changed = () => input.dispatchEvent(new Event('change', { bubbles: true }));
+  const toggle = (v) => { sel = sel.includes(v) ? sel.filter((x) => x !== v) : sel.concat(v); drawChosen(); draw(); changed(); };
+  const pick = (v) => { toggle(v); input.value = ''; close(); };   // one pick per search keeps the chosen list visible
+  function draw() {
+    const ms = matches();
+    list.replaceChildren(...(ms.length ? ms.map(([v, l], i) => h('li', { role: 'option', id: `${lid}-${i}`, class: 'combo-option' + (i === active ? ' is-active' : ''), 'aria-selected': String(sel.includes(v)),
+      onmousedown: (e) => { e.preventDefault(); pick(v); } }, h('span', { class: 'combo-tick', 'aria-hidden': 'true' }, sel.includes(v) ? '✓' : ''), l))
+      : [h('li', { class: 'combo-empty', role: 'option', 'aria-disabled': 'true', 'aria-selected': 'false' }, 'No match')]));
+    if (active >= 0 && ms.length) { input.setAttribute('aria-activedescendant', `${lid}-${active}`); const a = list.children[active]; if (a && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' }); }
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function drawChosen() {
+    chosen.replaceChildren(...sel.map((v) => h('li', null, h('span', null, label(v)), h('button', { class: 'link', type: 'button', 'aria-label': `Remove ${label(v)}`, onclick: () => { toggle(v); input.focus(); } }, 'Remove'))));
+    store.replaceChildren(...sel.map((v) => h('input', { type: 'hidden', name: o.id, value: v })));
+  }
+  input.addEventListener('focus', open);
+  input.addEventListener('click', () => { if (list.hidden) open(); });
+  input.addEventListener('blur', () => setTimeout(close, 120));
+  input.addEventListener('input', () => { active = matches().length ? 0 : -1; open(); });
+  input.addEventListener('keydown', (e) => {
+    const n = matches().length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (list.hidden) open(); if (n) { active = (active + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; draw(); } }
+    else if (e.key === 'Enter') { if (!list.hidden && active >= 0 && n) { e.preventDefault(); pick(matches()[active][0]); } }
+    else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); e.stopPropagation(); close(); }
+  });
+  drawChosen();
+  return h('div', { class: 'field', 'data-key': o.id, 'data-multi': '' }, h('label', { class: 'field-label', for: iid }, o.label, !req ? h('span', { class: 'optional' }, ' (optional)') : null),
+    h('div', { class: 'combo' }, input, list), chosen, store);
+}
 const val = (form, k) => { const v = new FormData(form).get(k); return v == null ? '' : String(v).trim(); };
 
 /* ------------------------------------------------------------------ menus (⋯ and ☰) */
@@ -728,9 +869,9 @@ addEventListener('resize', () => openMenu && positionMenu(openMenu.btn, openMenu
 addEventListener('scroll', () => { if (!openMenu) return; const b = openMenu.btn.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) closeMenu(false); else positionMenu(openMenu.btn, openMenu.ul); }, true);
 
 /* ------------------------------------------------------------------ dialogs */
-function dialog(title, fields, { submit = 'Save', danger = false, note, onSubmit, content }) {
+function dialog(title, fields, { submit = 'Save', danger = false, note, onSubmit, content, wide }) {
   const tid = 'dlg' + (++uid);
-  const dlg = h('dialog', { class: 'dialog', 'aria-labelledby': tid });
+  const dlg = h('dialog', { class: 'dialog' + (wide ? ' dialog-wide' : ''), 'aria-labelledby': tid });
   const close = () => { dlg.close(); };
   const form = h('form', { class: 'dialog-form' },
     h('h2', { class: 'dialog-title', id: tid }, title),
@@ -754,8 +895,9 @@ const NAV = {
   supervisor: [['workfile', 'Work file'], ['team', 'Team'], ['referrals', 'Referrals'], ['cases', 'Cases'], ['nominals', 'Nominals'], ['exports', 'Exports']],
   consultant: [['workfile', 'Work file'], ['referrals', 'Referrals'], ['cases', 'Cases'], ['nominals', 'Nominals']],
   researcher: [['research', 'Research'], ['cases', 'Cases']],
+  org_admin: [['lists', 'Lists']],
 };
-const SECTION_OF = { case: 'cases', referral: 'referrals', member: 'team' };
+const SECTION_OF = { case: 'cases', referral: 'referrals', member: 'team', newref: 'referrals' };
 function go(view, params = {}) { S.view = view; S.params = params; render(); scrollTo(0, 0); const t = $('main h1'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } }
 
 function protoBar() {
@@ -787,8 +929,8 @@ function navBar() {
 function render() {
   closeMenu(false);
   if (S.map && S.view !== 'research') { S.map.remove(); S.map = null; }
-  const views = { fo: viewFieldOp, workfile: viewWorkfile, team: viewTeam, member: viewWorkfile, referrals: viewReferrals, referral: viewReferral, cases: viewCases, case: viewCase, nominals: viewNominals, exports: viewExports, research: viewResearch };
-  const allowed = NAV[S.role].map((x) => x[0]).concat(S.role === 'field_operator' ? [] : ['case', 'referral', 'member']);
+  const views = { fo: viewFieldOp, newref: viewFieldOp, workfile: viewWorkfile, team: viewTeam, member: viewWorkfile, referrals: viewReferrals, referral: viewReferral, cases: viewCases, case: viewCase, nominals: viewNominals, exports: viewExports, research: viewResearch, lists: viewLists };
+  const allowed = NAV[S.role].map((x) => x[0]).concat(canRead() ? ['case', 'referral', 'member'] : [], isTeam() ? ['newref'] : []);
   if (!allowed.includes(S.view)) S.view = NAV[S.role][0][0];
   const main = h('main', { id: 'main', class: 'gutter' }, h('div', { class: 'wrap' }, views[S.view]()));
   $('#app').replaceChildren(h('header', null, protoBar(), navBar()), main);
@@ -808,6 +950,14 @@ const statusText = (s, due) => { const overdue = due && due < TODAY && s !== 'do
 const riskText = (lvl) => lvl ? h('span', { class: 'risk-' + lvl }, RISK[lvl]) : h('span', { class: 'muted' }, '—');
 
 /* ------------------------------------------------------------------ field operator */
+const normId = (type, v) => type === 'phone' ? String(v || '').replace(/\D/g, '').replace(/^(00)?44(?=\d{10}$)/, '0')
+  : type === 'email' ? lc(v) : type === 'social_media' ? lc(v).replace(/^@/, '') : norm(v);
+const digits = (v) => String(v || '').replace(/\D/g, '');
+function idMatch(n, type, v) {
+  if (!v) return true;
+  if ((!type || type === 'nhs') && digits(v).length === 10 && (n.nhs === digits(v) || n.aliases.some((a) => a.nhs === digits(v)))) return true;
+  return n.ids.some((i) => (!type || i.type === type) && normId(i.type, i.value) === normId(i.type, v));
+}
 function viewFieldOp() {
   const st = S.fo;
   if (st.step === 'done') {
@@ -815,58 +965,85 @@ function viewFieldOp() {
       h('button', { class: 'button', type: 'button', onclick: () => { S.fo = { step: 'search' }; go('fo'); } }, 'New referral')),
       h('p', { class: 'note', style: 'text-align:center' }, 'Field operators keep no record of submissions.'));
   }
-  if (st.step === 'form') return h('div', { class: 'mobile-col' }, foForm());
+  const col = isTeam() ? 'form-col' : 'mobile-col';
+  if (st.step === 'form') return h('div', { class: col }, foForm());
   // search
   const form = h('form', { class: 'form panel panel-pad', 'aria-label': 'Find person' },
-    h('div', { class: 'row-2' }, field({ id: 'idtype', label: 'Identifier', type: 'select', required: false, options: ['PNC ID', 'NHS number', 'Local reference'] }), field({ id: 'idval', label: 'Number', required: false })),
-    field({ id: 'given', label: 'Given name', required: false }), field({ id: 'family', label: 'Family name', required: false }),
+    h('div', { class: 'row-2' }, field({ id: 'idtype', label: 'Identifier', type: 'select', required: false, options: [['pnc_id', 'PNC ID'], ['nhs', 'NHS number'], ['phone', 'Phone'], ['email', 'Email'], ['social_media', 'Social media']] }), field({ id: 'idval', label: 'Number or handle', required: false })),
+    field({ id: 'given', label: 'First name', required: false }), field({ id: 'family', label: 'Surname', required: false }),
     field({ id: 'dob', label: 'Date of birth', type: 'date', required: false }),
     h('div', { class: 'form-actions' }, h('button', { class: 'button', type: 'submit' }, 'Search'), h('button', { class: 'button-secondary', type: 'button', onclick: () => { S.fo = { step: 'form', nominalId: null }; render(); } }, 'New person')));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const q = { t: val(form, 'idtype'), v: norm(val(form, 'idval')), g: lc(val(form, 'given')), f: lc(val(form, 'family')), d: val(form, 'dob') };
+    const q = { t: val(form, 'idtype'), v: val(form, 'idval'), g: lc(val(form, 'given')), f: lc(val(form, 'family')), d: val(form, 'dob') };
     if (!q.v && !q.g && !q.f && !q.d) { toast('Enter at least one detail'); return; }
-    st.results = Object.values(D.N).filter((n) => n.status === 'confirmed'
-      && (!q.v || n.ids.some((i) => norm(i.value) === q.v && (!q.t || i.type === q.t)))
-      && (!q.g || lc(n.given) === q.g) && (!q.f || lc(n.family) === q.f) && (!q.d || n.dob === q.d)).slice(0, 10);
+    const nameOk = (x) => (!q.g || lc(x.given) === q.g) && (!q.f || lc(x.family) === q.f);
+    st.results = Object.values(D.N).filter((n) => n.status === 'confirmed' && idMatch(n, q.t, q.v)
+      && (nameOk(n) || n.aliases.some(nameOk)) && (!q.d || n.dob === q.d)).slice(0, 10);
     st.searched = true; render();
   });
   const results = st.searched ? h('section', { class: 'section', 'aria-label': 'Results' },
     h('div', { class: 'section-head' }, h('h2', null, st.results.length ? `${st.results.length} found` : 'No match')),
     st.results.length ? h('div', { class: 'panel' }, st.results.map((n) => h('div', { class: 'result' }, h('div', null, h('div', { style: 'font-weight:600' }, nameOf(n)), h('div', { class: 'muted num' }, `${fmt(n.dob)} · ${n.ref}`)), h('button', { class: 'button-secondary', type: 'button', onclick: () => { S.fo = { step: 'form', nominalId: n.id }; render(); } }, 'Select'))))
       : h('p', { class: 'note' }, 'Exact matches only. Submit as a new person if they are not found.')) : null;
-  return h('div', { class: 'mobile-col' }, head('New referral'), h('p', { class: 'meta' }, 'Find the person first'), form, results,
-    h('p', { class: 'note' }, 'Try PNC ID 2014/0187654T, or family name Hassan.'));
+  return h('div', { class: col }, head('New referral', null, isTeam() ? ['Referrals', () => go('referrals')] : null), h('p', { class: 'meta' }, 'Find the person first'), form, results,
+    h('p', { class: 'note' }, 'Try PNC ID 2014/0187654T, NHS number 943 476 5919, or surname Hassan.'));
 }
+const opts = (k) => D.lists[k].filter((i) => i.active).map((i) => [i.id, i.label]);
+const ynFields = (k) => FORM[k].yn.map(([key, l]) => field({ id: key, label: l, type: 'radio', options: YN }));
 function foForm() {
   const st = S.fo; const n = st.nominalId && D.N[st.nominalId];
   const who = n ? h('div', { class: 'panel panel-pad', style: 'display:flex;justify-content:space-between;align-items:center;gap:12px' },
     h('div', null, h('div', { style: 'font-weight:600' }, nameOf(n)), h('div', { class: 'muted num' }, `${fmt(n.dob)} · ${n.ref}`)),
     linkBtn('Change', () => { S.fo = { step: 'search' }; render(); }))
-    : h('div', { class: 'form panel panel-pad' }, h('h2', { style: 'font:var(--text-lg)' }, 'New person'),
-      h('div', { class: 'row-2' }, field({ id: 'ngiven', label: 'Given name' }), field({ id: 'nfamily', label: 'Family name' })),
+    : h('div', { class: 'form panel panel-pad' }, h('h2', { class: 'form-title' }, 'New person'),
+      h('div', { class: 'row-2' }, field({ id: 'ngiven', label: 'First name' }), field({ id: 'nfamily', label: 'Surname' })),
       field({ id: 'ndob', label: 'Date of birth', type: 'date' }),
       field({ id: 'naddr', label: 'Address', required: false }), field({ id: 'npost', label: 'Postcode', required: false }));
+  const sec = (title, when, kids) => h('section', { class: 'form panel panel-pad', 'aria-label': title, 'data-when': when ? when.join(' ') : null }, h('h2', { class: 'form-title' }, title), kids);
   const form = h('form', { class: 'form', 'aria-label': 'Referral' }, who,
-    h('div', { class: 'form panel panel-pad' },
-      field({ id: 'concern', label: 'Concern', type: 'select', options: CONCERNS }),
-      field({ id: 'reason', label: 'Reason for referral', type: 'textarea' }),
-      field({ id: 'risk', label: 'Immediate risk', type: 'radio', options: ['Yes', 'No'] }),
-      field({ id: 'location', label: 'Location', required: false }),
-      field({ id: 'photos', label: 'Photos', type: 'file', required: false, accept: 'image/*', multiple: true })),
-    h('p', { class: 'note' }, 'Form fields are placeholders until the final form is supplied.'),
+    sec('Referral', null, [
+      field({ id: 'rdate', label: 'Date of referral', type: 'date', value: TODAY }),
+      field({ id: 'behaviour', label: 'Type of inappropriate behaviour', type: 'select', options: Object.entries(BEHAVIOUR) }),
+      multiSearch({ id: 'fixation', label: 'Object of fixation', options: opts('fixation_object') }),
+      h('div', { class: 'row-2' }, field({ id: 'when', label: 'When', type: 'date' }), field({ id: 'time', label: 'Time', type: 'time', required: false }))]),
+    sec('Communication', FORM.communication.when, [ynFields('communication'), field({ id: 'count', label: 'Approximate number of communications', type: 'number' })]),
+    sec('Content', null, ynFields('content')),
+    sec('Approach', FORM.approach.when, [ynFields('approach'), field({ id: 'acount', label: 'Number of incidents of approach', type: 'number' }), field({ id: 'nature', label: 'Nature of approach', type: 'select', options: Object.entries(NATURE) })]),
+    sec('Details', null, [
+      field({ id: 'www', label: 'Where, when, what', type: 'textarea' }),
+      field({ id: 'summary', label: 'Summary', type: 'textarea' }),
+      field({ id: 'crimeref', label: 'Crime reference', required: false }),
+      field({ id: 'mh', label: 'Known to mental health services', type: 'radio', options: YN }),
+      field({ id: 'bwv', label: 'Body worn video link', type: 'url', required: false }),
+      field({ id: 'photos', label: 'Photos', type: 'file', required: false, accept: 'image/*', multiple: true })]),
     h('div', { class: 'form-actions' }, h('button', { class: 'button', type: 'submit', style: 'flex:1' }, 'Submit')));
+  const beh = form.querySelector('#f-behaviour');
+  const sync = () => form.querySelectorAll('[data-when]').forEach((s) => {
+    const on = !!beh.value && s.dataset.when.split(' ').includes(beh.value);
+    s.hidden = !on; s.querySelectorAll('input, select, textarea').forEach((c) => { c.disabled = !on; });
+  });
+  beh.addEventListener('change', sync); sync();
   attachValidation(form, (f) => {
+    const fd = new FormData(f);
+    if (val(f, 'when') > val(f, 'rdate')) { toast('When cannot be after the date of referral'); return; }
     let nid = st.nominalId;
     if (!nid) {
       nid = 'n' + (++uid) + 'x';
-      D.N[nid] = { id: nid, ref: next('NOM'), given: val(f, 'ngiven'), family: val(f, 'nfamily'), dob: val(f, 'ndob'), status: 'provisional', ids: [], aliases: [], addresses: val(f, 'naddr') ? [{ type: 'current', line1: val(f, 'naddr'), postcode: val(f, 'npost').toUpperCase(), lat: 53.4745 + Math.random() * 0.012, lng: -2.255 + Math.random() * 0.03 }] : [] };
+      D.N[nid] = { id: nid, ref: next('NOM'), given: val(f, 'ngiven'), middle: '', family: val(f, 'nfamily'), dob: val(f, 'ndob'), status: 'provisional', sex: 'unknown', ethnicity: 'NS', nationality: '', nhs: '', gp: null, ids: [], aliases: [], policing: {}, history: {},
+        addresses: val(f, 'naddr') ? [{ type: 'current', line1: val(f, 'naddr'), postcode: val(f, 'npost').toUpperCase(), lat: 53.4745 + Math.random() * 0.012, lng: -2.255 + Math.random() * 0.03, lastKnown: TODAY }] : [] };
     }
-    const r = { id: 'r' + (++uid), ref: next('REF'), nominalId: nid, status: 'submitted', channel: 'mobile', submittedBy: 'fo', submittedAt: TODAY, isNew: !st.nominalId, concern: val(f, 'concern'), reason: val(f, 'reason'), immediateRisk: val(f, 'risk'), location: val(f, 'location'), triageOwner: null, caseId: null };
+    const yes = Object.values(FORM).flatMap((s) => s.yn.map(([k]) => k)).filter((k) => fd.get(k) === 'yes');
+    const desk = isTeam();
+    const r = { id: 'r' + (++uid), ref: next('REF'), nominalId: nid, status: 'submitted', channel: desk ? 'desktop' : 'mobile', submittedBy: me().id, submittedAt: val(f, 'rdate'), isNew: !st.nominalId,
+      behaviour: val(f, 'behaviour'), fixations: fd.getAll('fixation'), incidentOn: val(f, 'when'), time: val(f, 'time'), yes,
+      count: +val(f, 'count') || null, approachCount: +val(f, 'acount') || null, nature: val(f, 'nature'), whereWhat: val(f, 'www'), summary: val(f, 'summary'),
+      crimeRef: val(f, 'crimeref'), mh: val(f, 'mh'), bwv: val(f, 'bwv'), triageOwner: null, caseId: null, review: null };
     D.R.push(r);
+    if (desk) { S.fo = { step: 'search' }; toast(`Referral submitted · ${r.ref}`); go('referral', { id: r.id }); return; }
     S.fo = { step: 'done', ref: r.ref }; go('fo');
   });
-  return [head('New referral', null, ['Back', () => { S.fo = { step: 'search' }; render(); }]), form];
+  return [head('New referral', null, ['Back', () => { if (isTeam() && st.from) { S.fo = { step: 'search' }; go(st.from[0], st.from[1]); return; } S.fo = { step: 'search' }; render(); }]), form];
 }
 
 /* ------------------------------------------------------------------ work file + team */
@@ -897,6 +1074,10 @@ function viewTeam() {
 }
 
 /* ------------------------------------------------------------------ referrals */
+const itemLabel = (k, id) => (D.lists[k].find((i) => i.id === id) || { label: '—' }).label;
+const labels = (k, ids) => (ids && ids.length ? ids.map((id) => itemLabel(k, id)).join(', ') : '—');
+const concernText = (r) => r.review && r.review.concern ? h('span', { class: r.review.concern === 'high' ? 'risk-high' : null }, CONCERN[r.review.concern]) : h('span', { class: 'muted' }, '—');
+const yesNo = (v) => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '—';
 function viewReferrals() {
   const tab = S.params.tab || 'triage';
   const list = D.R.filter((r) => tab === 'triage' ? ['submitted', 'in_triage'].includes(r.status) : ['accepted', 'rejected'].includes(r.status))
@@ -904,28 +1085,77 @@ function viewReferrals() {
   const seg = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Show' },
     h('button', { type: 'button', 'aria-pressed': String(tab === 'triage'), onclick: () => go('referrals', { tab: 'triage' }) }, 'To triage'),
     h('button', { type: 'button', 'aria-pressed': String(tab === 'decided'), onclick: () => go('referrals', { tab: 'decided' }) }, 'Decided'));
-  return [head('Referrals'), h('div', { style: 'margin:8px 0 16px' }, seg),
-    table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Person' }, { label: 'Concern', cls: 'col-optional' }, { label: 'Status' }],
-      list.map((r) => { const n = D.N[r.nominalId]; return [linkBtn(r.ref, () => go('referral', { id: r.id })), h('span', { class: 'num' }, fmt(r.submittedAt)), [nameOf(n), n.status === 'provisional' ? h('span', { class: 'muted' }, ' · new') : null], r.concern, r.immediateRisk === 'Yes' && tab === 'triage' ? h('span', { class: 'risk-high' }, 'Immediate risk') : REF_STATUS[r.status]]; }),
+  return [head('Referrals', isTeam() ? [h('button', { class: 'button', type: 'button', onclick: () => { S.fo = { step: 'search' }; go('newref'); } }, 'New referral')] : null), h('div', { style: 'margin:8px 0 16px' }, seg),
+    table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Person' }, { label: 'Type', cls: 'col-optional' }, { label: tab === 'triage' ? 'Status' : 'Concern' }],
+      list.map((r) => { const n = D.N[r.nominalId]; return [linkBtn(r.ref, () => go('referral', { id: r.id })), h('span', { class: 'num' }, fmt(r.submittedAt)), [nameOf(n), n.status === 'provisional' ? h('span', { class: 'muted' }, ' · new') : null], BEHAVIOUR_SHORT[r.behaviour], tab === 'triage' ? REF_STATUS[r.status] : r.status === 'rejected' ? 'Rejected' : concernText(r)]; }),
       tab === 'triage' ? 'Nothing to triage' : 'No decided referrals')];
 }
 function possibleMatches(n) {
   return Object.values(D.N).filter((x) => x.id !== n.id && x.status === 'confirmed' && (x.dob === n.dob || lc(x.family) === lc(n.family) || x.addresses.some((a) => n.addresses.some((b) => norm(a.postcode) === norm(b.postcode)))));
 }
+const dlRows = (rows) => h('dl', { class: 'dl' }, rows.filter(Boolean).map(([k, v]) => [h('dt', null, k), h('dd', null, v == null || v === '' ? h('span', { class: 'muted' }, '—') : v)]));
+function referralDetails(r) {
+  return h('div', { class: 'panel panel-pad' }, dlRows([
+    ['Type', BEHAVIOUR[r.behaviour]], ['Object of fixation', labels('fixation_object', r.fixations)],
+    ['When', h('span', { class: 'num' }, `${fmt(r.incidentOn)}${r.time ? ' ' + r.time : ''}`)], ['Date of referral', h('span', { class: 'num' }, fmt(r.submittedAt))],
+    ['Summary', r.summary], ['Where, when, what', r.whereWhat], ['Crime reference', r.crimeRef ? h('span', { class: 'num' }, r.crimeRef) : ''],
+    ['Known to mental health services', yesNo(r.mh)],
+    ['Body worn video', r.bwv ? h('a', { class: 'link', href: r.bwv, target: '_blank', rel: 'noopener' }, 'Open link') : ''],
+    r.decisionReason ? ['Rejection rationale', r.decisionReason] : null]));
+}
+function answersPanel(r) {
+  const blocks = Object.entries(FORM).filter(([, s]) => !s.when || s.when.includes(r.behaviour)).map(([k, s]) => h('div', { class: 'qa' },
+    h('h3', null, s.title),
+    h('dl', { class: 'dl dl-qa' }, s.yn.map(([key, l]) => [h('dt', null, l), h('dd', null, r.yes.includes(key) ? h('strong', null, 'Yes') : 'No')]),
+      k === 'communication' ? [h('dt', null, 'Approximate number of communications'), h('dd', { class: 'num' }, r.count || '—')] : null,
+      k === 'approach' ? [h('dt', null, 'Number of incidents of approach'), h('dd', { class: 'num' }, r.approachCount || '—'), h('dt', null, 'Nature of approach'), h('dd', null, NATURE[r.nature] || '—')] : null)));
+  return h('div', { class: 'panel' }, blocks);
+}
+function reviewView(r) {
+  const v = r.review;
+  if (!v) return h('div', { class: 'panel' }, h('p', { class: 'empty' }, 'Not reviewed yet'));
+  return h('div', { class: 'panel panel-pad' }, dlRows([
+    ['Initial concern level', concernText(r)], ['Reason', v.rationale], ['Risk factors', labels('risk_factor', v.risks)],
+    ...REVIEW_YN.map(([k, l]) => [l, yesNo(v.prev[k])]),
+    ['Consultant in charge', uname(v.consultant)], ['Decision makers', [v.deciders.map(uname).join(', '), v.others].filter(Boolean).join(', ')],
+    ['CTAP complete', yesNo(v.ctap)], ['CTAP discussion attendees', v.ctapWho], ['THRIVE+', v.thrive]]));
+}
+function reviewForm(r) {
+  const consultants = Object.values(USERS).filter((u) => u.role === 'consultant').map((u) => [u.id, u.name]);
+  const form = h('form', { class: 'form panel panel-pad', id: 'review-form', 'aria-label': 'Review' },
+    field({ id: 'concern', label: 'Initial concern level', type: 'radio', options: Object.entries(CONCERN) }),
+    field({ id: 'rationale', label: 'Reason for concern level', type: 'textarea' }),
+    field({ id: 'risks', label: 'Risk factors', type: 'checkbox', required: false, options: opts('risk_factor') }),
+    REVIEW_YN.map(([k, l]) => field({ id: k, label: l, type: 'radio', options: YN })),
+    field({ id: 'consultant', label: 'Consultant in charge', type: 'select', options: consultants }),
+    field({ id: 'deciders', label: 'Decision makers', type: 'checkbox', options: TEAM.map((id) => [id, uname(id)]) }),
+    field({ id: 'others', label: 'Other decision makers', required: false }),
+    field({ id: 'ctap', label: 'CTAP complete', type: 'radio', options: YN }),
+    field({ id: 'ctapwho', label: 'CTAP discussion attendees', type: 'textarea', required: false }),
+    field({ id: 'thrive', label: 'THRIVE+', type: 'textarea', required: false }));
+  attachValidation(form, (f) => {
+    const fd = new FormData(f);
+    r.review = { concern: val(f, 'concern'), rationale: val(f, 'rationale'), risks: fd.getAll('risks'), prev: Object.fromEntries(REVIEW_YN.map(([k]) => [k, val(f, k)])),
+      consultant: val(f, 'consultant'), deciders: fd.getAll('deciders'), others: val(f, 'others'), ctap: val(f, 'ctap'), ctapWho: val(f, 'ctapwho'), thrive: val(f, 'thrive') };
+    accept(r);
+  });
+  return form;
+}
 function viewReferral() {
   const r = D.R.find((x) => x.id === S.params.id); const n = D.N[r.nominalId]; const team = isTeam();
   const c = r.caseId && caseById(r.caseId);
+  const reviewing = team && r.status === 'in_triage';
   const actions = [];
   if (team && r.status === 'submitted') actions.push(h('button', { class: 'button', type: 'button', onclick: () => { r.status = 'in_triage'; r.triageOwner = me().id; toast('Triage started'); render(); } }, 'Start triage'));
-  if (team && r.status === 'in_triage') {
-    actions.push(h('button', { class: 'button', type: 'button', disabled: n.status === 'provisional', onclick: () => accept(r) }, 'Accept'));
-    actions.push(menu([{ label: 'Reject', danger: true, onClick: () => dialog(`Reject ${r.ref}`, [field({ id: 'why', label: 'Reason', type: 'textarea' })], { submit: 'Reject', danger: true, onSubmit: (f) => { Object.assign(r, { status: 'rejected', decidedBy: me().id, decidedAt: TODAY, decisionReason: val(f, 'why') }); toast('Referral rejected'); render(); } }) }], 'Referral actions'));
+  if (reviewing) {
+    actions.push(h('button', { class: 'button', type: 'submit', form: 'review-form', disabled: n.status === 'provisional' }, 'Accept'));
+    actions.push(menu([{ label: 'Reject', danger: true, onClick: () => dialog(`Reject ${r.ref}`, [field({ id: 'why', label: 'Rationale', type: 'textarea' })], { submit: 'Reject', danger: true, onSubmit: (f) => { Object.assign(r, { status: 'rejected', decidedBy: me().id, decidedAt: TODAY, decisionReason: val(f, 'why') }); toast('Referral rejected'); render(); } }) }], 'Referral actions'));
   }
-  const person = h('div', { class: 'panel panel-pad' }, h('dl', { class: 'dl' },
-    h('dt', null, 'Name'), h('dd', null, nameOf(n)), h('dt', null, 'Date of birth'), h('dd', { class: 'num' }, fmt(n.dob)),
-    h('dt', null, 'Nominal'), h('dd', null, `${n.ref} · ${n.status === 'provisional' ? 'New, not confirmed' : n.status === 'merged' ? 'Merged' : 'Confirmed'}`),
-    currentAddr(n) ? [h('dt', null, 'Address'), h('dd', null, `${currentAddr(n).line1}, ${currentAddr(n).postcode}`)] : null,
-    c ? [h('dt', null, 'Case'), h('dd', null, linkBtn(c.ref, () => go('case', { id: c.id })))] : null));
+  const person = h('div', { class: 'panel panel-pad' }, dlRows([
+    ['Name', nameOf(n)], ['Date of birth', h('span', { class: 'num' }, fmt(n.dob))],
+    ['Nominal', `${n.ref} · ${n.status === 'provisional' ? 'New, not confirmed' : n.status === 'merged' ? 'Merged' : 'Confirmed'}`],
+    currentAddr(n) ? ['Address', `${currentAddr(n).line1}, ${currentAddr(n).postcode}`] : null,
+    c ? ['Case', linkBtn(c.ref, () => go('case', { id: c.id }))] : null]));
   let matchBox = null;
   if (n.status === 'provisional' && team) {
     const ms = possibleMatches(n);
@@ -938,14 +1168,10 @@ function viewReferral() {
   return [head(r.ref, actions, ['Referrals', () => go('referrals')]),
     meta(REF_STATUS[r.status], `Received ${fmt(r.submittedAt)}`, r.channel === 'mobile' ? 'Mobile' : 'Desktop', `From ${uname(r.submittedBy)}`, r.triageOwner ? `Triage: ${uname(r.triageOwner)}` : null),
     r.status === 'in_triage' && n.status === 'provisional' ? h('p', { class: 'note', style: 'margin:-12px 0 16px' }, 'Confirm or merge the person before accepting.') : null,
-    h('div', { class: 'grid-2' },
-      section('Person', person),
-      section('Referral', h('div', { class: 'panel panel-pad' }, h('dl', { class: 'dl' },
-        h('dt', null, 'Concern'), h('dd', null, r.concern), h('dt', null, 'Reason'), h('dd', null, r.reason),
-        h('dt', null, 'Immediate risk'), h('dd', null, r.immediateRisk === 'Yes' ? h('span', { class: 'risk-high' }, 'Yes') : 'No'),
-        r.location ? [h('dt', null, 'Location'), h('dd', null, r.location)] : null,
-        r.decisionReason ? [h('dt', null, 'Rejected'), h('dd', null, r.decisionReason)] : null)))),
-    matchBox];
+    matchBox,
+    h('div', { class: 'grid-2' }, section('Person', person), section('Referral', referralDetails(r))),
+    section('Answers', answersPanel(r)),
+    r.status === 'submitted' ? null : section('Review', reviewing ? reviewForm(r) : reviewView(r))];
 }
 function accept(r) {
   const n = D.N[r.nominalId]; let c = caseOf(n.id); let msg;
@@ -976,6 +1202,7 @@ function viewCase() {
   const add = (fn) => () => { fn(); render(); };
   const items = [
     team && c.status === 'open' && { label: 'Add action', onClick: () => dialog('Add action', [field({ id: 'title', label: 'Action' }), field({ id: 'who', label: 'Assign to', type: 'checkbox', options: teamOpts, checked: [me().id] }), field({ id: 'due', label: 'Due', type: 'date' })], { submit: 'Add', onSubmit: (f) => { c.actions.push({ id: 'a' + (++uid), title: val(f, 'title'), assignees: new FormData(f).getAll('who'), due: val(f, 'due'), status: 'open' }); toast('Action added'); render(); } }) },
+    team && { label: 'New referral', onClick: () => { S.fo = { step: 'form', nominalId: n.id, from: ['case', { id: c.id }] }; go('newref'); } },
     team && { label: 'Add risk assessment', onClick: () => dialog('Risk assessment', [field({ id: 'rref', label: 'Referral', type: 'select', options: D.R.filter((r) => r.caseId === c.id).map((r) => r.ref) }), field({ id: 'lvl', label: 'Risk', type: 'select', options: Object.entries(RISK) }), field({ id: 'sum', label: 'Summary', type: 'textarea' })], { submit: 'Save', onSubmit: (f) => { c.risks.push({ at: TODAY, by: me().id, referralRef: val(f, 'rref'), level: val(f, 'lvl'), summary: val(f, 'sum') }); toast('Risk assessment saved'); render(); } }) },
     team && { label: 'Add intelligence check', onClick: () => dialog('Intelligence check', [field({ id: 'src', label: 'Source checked', type: 'select', options: ['Police', 'Health', 'Housing', 'Education', 'Social care'] }), field({ id: 'res', label: 'Result', type: 'textarea' })], { submit: 'Save', onSubmit: (f) => { c.intel.push({ at: TODAY, by: me().id, source: val(f, 'src'), result: val(f, 'res') }); toast('Check saved'); render(); } }) },
     (role === 'supervisor' || role === 'consultant') && { label: 'Change lead', onClick: () => dialog('Change lead', [field({ id: 'lead', label: 'Lead', type: 'select', options: teamOpts, value: c.lead })], { onSubmit: (f) => { c.lead = val(f, 'lead'); if (!c.members.includes(c.lead)) c.members.push(c.lead); toast('Lead changed'); render(); } }) },
@@ -992,18 +1219,14 @@ function viewCase() {
     ? [h('button', { class: 'button', type: 'button', onclick: () => dialog('Add update', [field({ id: 'type', label: 'Type', type: 'select', options: ['Note', 'Contact', 'Decision'], value: 'Note' }), field({ id: 'body', label: 'Update', type: 'textarea' })], { submit: 'Add', note: 'Updates cannot be edited once added.', onSubmit: (f) => { c.updates.unshift({ at: TODAY, by: me().id, type: val(f, 'type'), body: val(f, 'body') }); toast('Update added'); render(); } }) }, 'Add update'), menu(items, 'Case actions')]
     : [menu(items, 'Case actions')];
   const refs = D.R.filter((r) => r.nominalId === n.id).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
-  const addr = currentAddr(n); const prev = n.addresses.filter((a) => a.type !== 'current');
   const closures = c.episodes.filter((e) => e.closed).reverse();
   const back = S.role === 'researcher' && S.params.from === 'research' ? ['Research', () => go('research')] : ['Cases', () => go('cases')];
   return [head(`${c.ref} · ${nameOf(n)}`, actions, back),
     meta(c.status === 'open' ? 'Open' : 'Closed', `Episode ${ep.no}`, `Lead: ${uname(c.lead)}`, c.hold ? { text: 'On hold', warn: true } : null, S.role === 'researcher' ? 'Read only' : null),
+    nominalSection(n, team),
     h('div', { class: 'grid-2' },
-      section('Person', h('div', { class: 'panel panel-pad' }, h('dl', { class: 'dl' },
-        h('dt', null, 'Date of birth'), h('dd', { class: 'num' }, fmt(n.dob)), h('dt', null, 'Nominal'), h('dd', null, n.ref),
-        n.ids.map((i) => [h('dt', null, i.type), h('dd', { class: 'num' }, i.value)]),
-        n.aliases.length ? [h('dt', null, 'Also known as'), h('dd', null, n.aliases.join(', '))] : null,
-        addr ? [h('dt', null, 'Address'), h('dd', null, `${addr.line1}, ${addr.postcode}`)] : null,
-        prev.length ? [h('dt', null, 'Previous'), h('dd', null, prev.map((a) => `${a.line1}, ${a.postcode}`).join('; '))] : null))),
+      section('Referrals', table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Type', cls: 'col-optional' }, { label: 'Concern' }, { label: 'Status' }],
+        refs.map((r) => [canRead() && S.role !== 'researcher' ? linkBtn(r.ref, () => go('referral', { id: r.id })) : r.ref, h('span', { class: 'num' }, fmt(r.submittedAt)), BEHAVIOUR_SHORT[r.behaviour], concernText(r), REF_STATUS[r.status]]), 'No referrals')),
       section('Risk and checks', h('div', { class: 'panel' }, h('ul', { class: 'log' },
         c.risks.slice().reverse().map((x) => h('li', null, h('span', null, riskText(x.level), ` · ${x.summary}`), h('span', { class: 'log-meta' }, `${x.referralRef} · ${uname(x.by)} · ${fmt(x.at)}`))),
         c.intel.slice().reverse().map((x) => h('li', null, h('span', null, `${x.source} check · ${x.result}`), h('span', { class: 'log-meta' }, `${uname(x.by)} · ${fmt(x.at)}`))),
@@ -1012,8 +1235,6 @@ function viewCase() {
       c.actions.map((a) => [a.title, a.assignees.map(uname).join(', '), h('span', { class: 'num' }, fmt(a.due)), statusText(a.status, a.due),
         team && a.status !== 'done' ? menu([a.status !== 'in_progress' && { label: 'Start', onClick: add(() => { a.status = 'in_progress'; }) }, { label: 'Mark done', onClick: add(() => { a.status = 'done'; toast('Action done'); }) }, { label: 'Assign', onClick: () => dialog('Assign', [field({ id: 'who', label: 'Assign to', type: 'checkbox', options: teamOpts, checked: a.assignees })], { onSubmit: (f) => { a.assignees = new FormData(f).getAll('who'); toast('Assigned'); render(); } }) }, { sep: true }, { label: 'Remove', danger: true, onClick: add(() => { c.actions = c.actions.filter((x) => x !== a); toast('Action removed'); }) }], `Actions for ${a.title}`) : null]), 'No actions')),
     section('Updates', h('div', { class: 'panel' }, h('ul', { class: 'log' }, c.updates.length ? c.updates.map((u) => h('li', null, h('span', null, u.body), h('span', { class: 'log-meta' }, `${u.type} · ${uname(u.by)} · ${fmt(u.at)}`))) : h('li', { class: 'muted' }, 'No updates')))),
-    section('Referrals', table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Concern', cls: 'col-optional' }, { label: 'Risk' }, { label: 'Status' }],
-      refs.map((r) => [canRead() && S.role !== 'researcher' ? linkBtn(r.ref, () => go('referral', { id: r.id })) : r.ref, h('span', { class: 'num' }, fmt(r.submittedAt)), r.concern, riskText(riskFor(r)), REF_STATUS[r.status]]), 'No referrals')),
     section('Previous closure reports', h('div', { class: 'panel' }, closures.length ? closures.map((e) => h('article', { class: 'report' },
       h('div', { class: 'report-head' }, h('h3', null, `Episode ${e.no}`), h('span', { class: 'muted num' }, `${fmt(e.opened)} – ${fmt(e.closed)}`)),
       h('dl', { class: 'dl' }, h('dt', null, 'Outcome'), h('dd', null, OUTCOMES[e.outcome]), h('dt', null, 'Diagnosis'), h('dd', null, `${e.icd} · ${icdTitle(e.icd)}`),
@@ -1032,10 +1253,105 @@ function closeDialog(c) {
   } });
 }
 
+/* ------------------------------------------------------------------ nominal record (on the case) */
+const fullName = (x) => [x.given, x.middle, x.family].filter(Boolean).join(' ');
+const nhsFmt = (v) => v ? `${v.slice(0, 3)} ${v.slice(3, 6)} ${v.slice(6)}` : '';
+const latestAlias = (n) => [...n.aliases].sort((a, b) => (b.lastUsed || '').localeCompare(a.lastUsed || ''))[0];
+const nhsOk = (v) => { if (!/^\d{10}$/.test(v)) return false; const s = [...v.slice(0, 9)].reduce((t, d, i) => t + (+d) * (10 - i), 0); const c = 11 - (s % 11); return (c === 11 ? 0 : c) === +v[9]; };
+function personDetails(x, n) {
+  const gp = x.gp ? [x.gp.name, x.gp.practice, x.gp.address, x.gp.phone].filter(Boolean).join(' · ') : '';
+  const initials = ((x.given || ' ')[0] + (x.family || ' ')[0]).trim();
+  const la = n && latestAlias(n);
+  const photo = x.photo
+    ? h('button', { class: 'photo photo-button', type: 'button', 'aria-label': `Enlarge photo of ${fullName(x)}`, onclick: () => photoDialog(x) }, h('img', { src: x.photo.src, alt: '' }))
+    : h('div', { class: 'photo', role: 'img', 'aria-label': 'No photo' }, h('span', { 'aria-hidden': 'true' }, initials), h('small', null, 'No photo'));
+  return h('div', { class: 'person' },
+    photo,
+    dlRows([['Name', fullName(x)], ['Date of birth', x.dob ? h('span', { class: 'num' }, fmt(x.dob)) : ''], ['Sex', SEX[x.sex]], ['Ethnicity', ethLabel(x.ethnicity)],
+      ['Nationality', x.nationality], ['NHS number', x.nhs ? h('span', { class: 'num' }, nhsFmt(x.nhs)) : ''], ['GP', gp],
+      n ? ['Nominal', n.ref] : null, n ? ['Most recent alias', la ? `${fullName(la)} · last used ${fmt(la.lastUsed)}` : ''] : ['Last used', fmt(x.lastUsed)]]));
+}
+function photoDialog(x) {
+  dialog(`Photo · ${fullName(x)}`, null, { wide: true, content: h('figure', { class: 'photo-large' },
+    h('img', { src: x.photo.src, alt: `Photo of ${fullName(x)}` }),
+    h('figcaption', { class: 'dialog-note' }, `Uploaded ${fmt(x.photo.at)} by ${uname(x.photo.by)}`)) });
+}
+function aliasDialog(a) { dialog(`Alias · ${fullName(a)}`, null, { content: personDetails(a, null) }); }
+function nominalSection(n, editable) {
+  const tab = S.params.ntab || 'details';
+  const setTab = (v) => { S.params.ntab = v; render(); const b = $(`[data-ntab="${v}"]`); if (b) b.focus(); };
+  const seg = h('div', { class: 'segmented is-wrap', role: 'group', 'aria-label': 'Nominal record' },
+    [['details', 'Details'], ['aliases', `Aliases (${n.aliases.length})`], ['addresses', 'Addresses'], ['identifiers', 'Identifiers'], ['policing', 'Policing records'], ['history', 'History']]
+      .map(([v, l]) => h('button', { type: 'button', 'data-ntab': v, 'aria-pressed': String(tab === v), onclick: () => setTab(v) }, l)));
+  const done = (msg, t) => { toast(msg); S.params.ntab = t; render(); };
+  const items = editable ? [
+    { label: 'Add alias', onClick: () => dialog('Add alias', [
+      h('div', { class: 'row-2' }, field({ id: 'given', label: 'First name' }), field({ id: 'family', label: 'Surname' })),
+      field({ id: 'middle', label: 'Middle name', required: false }), field({ id: 'dob', label: 'Date of birth', type: 'date', required: false }),
+      field({ id: 'sex', label: 'Sex', type: 'select', options: Object.entries(SEX), value: n.sex }), field({ id: 'eth', label: 'Ethnicity', type: 'select', required: false, options: ETHNICITY }),
+      field({ id: 'nat', label: 'Nationality', required: false }), field({ id: 'nhs', label: 'NHS number', required: false }),
+      field({ id: 'used', label: 'Last used', type: 'date', value: TODAY })], { submit: 'Add', onSubmit: (f) => {
+      const nhs = digits(val(f, 'nhs')); if (nhs && !nhsOk(nhs)) { toast('NHS number not valid'); return; }
+      n.aliases.push({ given: val(f, 'given'), middle: val(f, 'middle'), family: val(f, 'family'), dob: val(f, 'dob'), sex: val(f, 'sex'), ethnicity: val(f, 'eth') || 'NS', nationality: val(f, 'nat'), nhs, lastUsed: val(f, 'used') });
+      done('Alias added', 'aliases'); } }) },
+    { label: 'Add address', onClick: () => dialog('Add address', [field({ id: 'line1', label: 'Address' }), field({ id: 'post', label: 'Postcode' }),
+      field({ id: 'type', label: 'Type', type: 'select', options: Object.entries(ADDR_TYPE), value: 'current' }), field({ id: 'known', label: 'Last known', type: 'date', value: TODAY })], { submit: 'Add', onSubmit: (f) => {
+      if (val(f, 'type') === 'current') n.addresses.forEach((a) => { if (a.type === 'current') a.type = 'previous'; });
+      n.addresses.unshift({ type: val(f, 'type'), line1: val(f, 'line1'), postcode: val(f, 'post').toUpperCase(), lastKnown: val(f, 'known'), lat: 53.4745 + Math.random() * 0.012, lng: -2.255 + Math.random() * 0.03 });
+      done('Address added', 'addresses'); } }) },
+    { label: 'Add identifier', onClick: () => dialog('Add identifier', [field({ id: 'type', label: 'Type', type: 'select', options: Object.entries(ID_TYPES) }),
+      field({ id: 'platform', label: 'Platform', type: 'select', required: false, options: PLATFORMS }), field({ id: 'value', label: 'Number, address or handle' })],
+      { submit: 'Add', note: 'Platform is needed for social media.', onSubmit: (f) => {
+        const type = val(f, 'type'); if (type === 'social_media' && !val(f, 'platform')) { toast('Platform required'); return; }
+        n.ids.push({ type, platform: type === 'social_media' ? val(f, 'platform') : '', value: val(f, 'value') }); done('Identifier added', 'identifiers'); } }) },
+    { label: 'Update policing records', onClick: () => dialog('Policing records', D.lists.policing_index.filter((i) => i.active || n.policing[i.id]).map((i) => {
+      const p = n.policing[i.id] || {};
+      return h('div', { class: 'row-2' }, field({ id: 'pi_' + i.id, label: i.label, type: 'radio', options: YN, checked: p.present == null ? [] : [p.present ? 'yes' : 'no'] }), field({ id: 'pr_' + i.id, label: 'Reference', required: false, value: p.ref }));
+    }), { onSubmit: (f) => { D.lists.policing_index.forEach((i) => { const v = val(f, 'pi_' + i.id); if (v) n.policing[i.id] = { present: v === 'yes', ref: val(f, 'pr_' + i.id) }; }); done('Policing records saved', 'policing'); } }) },
+    { label: 'Update history', onClick: () => dialog('History of', HISTORY.map(([k, l]) => { const x = n.history[k] || {};
+      return h('div', { class: 'form' }, field({ id: 'h_' + k, label: l, type: 'radio', options: Object.entries(HIST_ANSWER), checked: x.answer ? [x.answer] : [] }), field({ id: 'hd_' + k, label: 'Detail', type: 'textarea', required: false, value: x.detail })); }),
+      { onSubmit: (f) => { HISTORY.forEach(([k]) => { n.history[k] = { answer: val(f, 'h_' + k), detail: val(f, 'hd_' + k) }; }); done('History saved', 'history'); } }) },
+  ] : [];
+  const aliases = [...n.aliases].sort((a, b) => (b.lastUsed || '').localeCompare(a.lastUsed || ''));
+  const body = {
+    details: () => h('div', { class: 'panel panel-pad' }, personDetails(n, n)),
+    aliases: () => table([{ label: 'Alias' }, { label: 'Date of birth', cls: 'col-optional' }, { label: 'Last used' }],
+      aliases.map((a, i) => [[linkBtn(fullName(a), () => aliasDialog(a), `View alias ${fullName(a)}`), i === 0 ? h('span', { class: 'muted' }, ' · most recent') : null], h('span', { class: 'num' }, fmt(a.dob) || '—'), h('span', { class: 'num' }, fmt(a.lastUsed))]), 'No aliases'),
+    addresses: () => table([{ label: 'Address' }, { label: 'Type' }, { label: 'Last known' }],
+      n.addresses.map((a) => [`${a.line1}, ${a.postcode}`, ADDR_TYPE[a.type], h('span', { class: 'num' }, fmt(a.lastKnown))]), 'No addresses'),
+    identifiers: () => table([{ label: 'Type' }, { label: 'Value' }],
+      n.ids.map((i) => [i.type === 'social_media' ? `${i.platform}` : ID_TYPES[i.type], h('span', { class: 'num' }, i.value)]), 'No identifiers'),
+    policing: () => table([{ label: 'Index' }, { label: 'On record' }, { label: 'Reference' }],
+      D.lists.policing_index.filter((i) => i.active || n.policing[i.id]).map((i) => { const p = n.policing[i.id]; return [i.label, p ? (p.present ? h('strong', null, 'Yes') : 'No') : h('span', { class: 'muted' }, 'Not checked'), p && p.ref ? h('span', { class: 'num' }, p.ref) : '—']; }), 'No policing indices set up'),
+    history: () => h('div', { class: 'panel' }, h('ul', { class: 'log' }, HISTORY.map(([k, l]) => { const x = n.history[k];
+      return h('li', null, h('span', null, h('strong', null, `${l}: `), x ? HIST_ANSWER[x.answer] : h('span', { class: 'muted' }, 'Not recorded')), x && x.detail ? h('span', { class: 'log-meta' }, x.detail) : null); }))),
+  }[tab]();
+  return h('section', { class: 'section', 'aria-label': 'Nominal record' },
+    h('div', { class: 'section-head' }, h('h2', null, 'Nominal record'), items.length ? menu(items, 'Nominal record actions') : null),
+    h('div', { style: 'display:grid;gap:12px' }, seg, body));
+}
+
+/* ------------------------------------------------------------------ lists (org admin) */
+function viewLists() {
+  const k = S.params.list || 'fixation_object'; const items = D.lists[k];
+  const seg = h('div', { class: 'segmented is-wrap', role: 'group', 'aria-label': 'List' }, Object.entries(LIST_NAMES).map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(k === v), onclick: () => go('lists', { list: v }) }, l)));
+  const dup = (label, except) => items.some((i) => i !== except && lc(i.label) === lc(label));
+  const nameDialog = (title, it) => dialog(title, [field({ id: 'label', label: 'Name', value: it ? it.label : '' })], { submit: it ? 'Save' : 'Add', onSubmit: (f) => {
+    const label = val(f, 'label'); if (dup(label, it)) { toast('Already in the list'); return; }
+    if (it) { it.label = label; toast('Renamed'); } else { items.push({ id: 'i' + (++uid), label, active: true }); toast('Added'); } render(); } });
+  return [head('Lists', [h('button', { class: 'button', type: 'button', onclick: () => nameDialog(`Add to ${LIST_NAMES[k].toLowerCase()}`) }, 'Add')]),
+    meta('Items are retired, never deleted', 'Retired items stay on existing records'),
+    h('div', { style: 'margin:8px 0 16px' }, seg),
+    table([{ label: LIST_NAMES[k] }, { label: 'Status' }, { cls: 'col-menu', sr: 'Menu' }],
+      items.map((i) => [i.label, i.active ? 'Active' : h('span', { class: 'muted' }, 'Retired'),
+        menu([{ label: 'Rename', onClick: () => nameDialog('Rename', i) }, { sep: true },
+          i.active ? { label: 'Retire', danger: true, onClick: () => { i.active = false; toast('Retired'); render(); } } : { label: 'Restore', onClick: () => { i.active = true; toast('Restored'); render(); } }], `Actions for ${i.label}`)]), 'No items')];
+}
+
 /* ------------------------------------------------------------------ nominals */
 function viewNominals() {
   const q = lc(S.params.q);
-  const list = Object.values(D.N).filter((n) => n.status !== 'merged' && (!q || lc(nameOf(n)).includes(q) || lc(n.ref).includes(q) || n.addresses.some((a) => lc(a.postcode).includes(q)) || n.ids.some((i) => norm(i.value).includes(norm(q)))))
+  const list = Object.values(D.N).filter((n) => n.status !== 'merged' && (!q || lc(nameOf(n)).includes(q) || n.aliases.some((a) => lc(fullName(a)).includes(q)) || lc(n.ref).includes(q) || n.addresses.some((a) => lc(a.postcode).includes(q)) || n.ids.some((i) => norm(i.value).includes(norm(q)))))
     .sort((a, b) => a.family.localeCompare(b.family));
   const input = h('input', { class: 'field-input', id: 'nq', type: 'search', value: S.params.q || '', placeholder: 'Name, reference, postcode or identifier', 'aria-label': 'Search nominals', style: 'max-width:28rem' });
   input.addEventListener('input', () => { S.params.q = input.value; const pos = input.selectionStart; render(); const i = $('#nq'); i.focus(); i.setSelectionRange(pos, pos); });
@@ -1078,16 +1394,16 @@ function viewExports() {
 /* ------------------------------------------------------------------ research */
 function researchRows() {
   const F = S.research.filters; const mode = S.research.mode;
-  const nameOk = (n) => !F.name || lc(nameOf(n)).includes(lc(F.name)) || n.aliases.some((a) => lc(a).includes(lc(F.name)));
+  const nameOk = (n) => !F.name || lc(nameOf(n)).includes(lc(F.name)) || n.aliases.some((a) => lc(fullName(a)).includes(lc(F.name)));
   if (mode === 'nominals') {
     return Object.values(D.N).filter((n) => n.status === 'confirmed' && nameOk(n)
       && (!F.dob || n.dob === F.dob) && (!F.postcode || n.addresses.some((a) => norm(a.postcode).startsWith(norm(F.postcode))))
-      && (!F.ident || n.ids.some((i) => norm(i.value) === norm(F.ident)))).map((n) => ({ n }));
+      && (!F.ident || idMatch(n, '', F.ident))).map((n) => ({ n }));
   }
   return D.R.filter((r) => {
     const n = D.N[r.nominalId]; if (!n || n.status === 'merged') return false;
     const c = caseOf(n.id); const lcx = lastClosure(c);
-    return (!F.status || r.status === F.status) && (!F.risk || riskFor(r) === F.risk) && (!F.concern || r.concern === F.concern)
+    return (!F.status || r.status === F.status) && (!F.behaviour || r.behaviour === F.behaviour) && (!F.fixation || r.fixations.includes(F.fixation)) && (!F.concern || (r.review && r.review.concern === F.concern))
       && (!F.from || r.submittedAt >= F.from) && (!F.to || r.submittedAt <= F.to) && (!F.icd || (lcx && lcx.icd === F.icd)) && nameOk(n);
   }).map((r) => ({ r, n: D.N[r.nominalId] }));
 }
@@ -1110,7 +1426,7 @@ function viewResearch() {
   const sel = (id, label, opts) => h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'q-' + id }, label), h('select', { class: 'field-input', id: 'q-' + id, onchange: onF(id) }, h('option', { value: '' }, 'Any'), opts.map(([v, l]) => h('option', { value: v, selected: F[id] === v }, l))));
   const inp = (id, label, type = 'text') => h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'q-' + id }, label), h('input', { class: 'field-input', id: 'q-' + id, type, value: F[id] || '', oninput: onF(id) }));
   const filters = R.mode === 'referrals'
-    ? [inp('name', 'Name'), sel('status', 'Referral status', Object.entries(REF_STATUS)), sel('risk', 'Risk', Object.entries(RISK)), sel('concern', 'Concern', CONCERNS.map((c) => [c, c])), h('div', { class: 'row-2' }, inp('from', 'From', 'date'), inp('to', 'To', 'date')), sel('icd', 'Last diagnosis', ICD.map(([k, t]) => [k, `${k} · ${t}`]))]
+    ? [inp('name', 'Name'), sel('status', 'Referral status', Object.entries(REF_STATUS)), sel('behaviour', 'Type', Object.entries(BEHAVIOUR_SHORT)), sel('fixation', 'Object of fixation', D.lists.fixation_object.map((i) => [i.id, i.label])), sel('concern', 'Concern level', Object.entries(CONCERN)), h('div', { class: 'row-2' }, inp('from', 'From', 'date'), inp('to', 'To', 'date')), sel('icd', 'Last diagnosis', ICD.map(([k, t]) => [k, `${k} · ${t}`]))]
     : [inp('name', 'Name'), inp('dob', 'Date of birth', 'date'), inp('ident', 'Identifier'), inp('postcode', 'Postcode')];
   const seg = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Search' }, [['referrals', 'Referrals'], ['nominals', 'Nominals']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(R.mode === v), onclick: () => { R.mode = v; R.filters = {}; render(); } }, l)));
   const drawBtn = h('button', { class: 'button-secondary', type: 'button', id: 'draw', style: 'min-height:36px', onclick: toggleDraw }, R.drawing ? 'Cancel' : 'Draw area');
@@ -1221,8 +1537,8 @@ function updateResearch() {
   const view = (n) => { const c = caseOf(n.id); return c ? linkBtn('View case', () => go('case', { id: c.id, from: 'research' }), `View case for ${nameOf(n)}`) : h('span', { class: 'muted' }, 'No case'); };
   const pc = (n) => { const a = currentAddr(n); return a ? a.postcode : '—'; };
   res.replaceChildren(R.mode === 'referrals'
-    ? table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Status', cls: 'col-optional' }, { label: 'Risk' }, { label: 'Person' }, { label: 'Date of birth', cls: 'col-optional' }, { label: 'Postcode', cls: 'col-optional' }, { label: 'Case' }],
-      shownRows.sort((a, b) => b.r.submittedAt.localeCompare(a.r.submittedAt)).map(({ r, n }) => [r.ref, h('span', { class: 'num' }, fmt(r.submittedAt)), REF_STATUS[r.status], riskText(riskFor(r)), nameOf(n), h('span', { class: 'num' }, fmt(n.dob)), pc(n), view(n)]), 'No referrals match')
+    ? table([{ label: 'Referral' }, { label: 'Received', cls: 'col-optional' }, { label: 'Status', cls: 'col-optional' }, { label: 'Concern' }, { label: 'Person' }, { label: 'Date of birth', cls: 'col-optional' }, { label: 'Postcode', cls: 'col-optional' }, { label: 'Case' }],
+      shownRows.sort((a, b) => b.r.submittedAt.localeCompare(a.r.submittedAt)).map(({ r, n }) => [r.ref, h('span', { class: 'num' }, fmt(r.submittedAt)), REF_STATUS[r.status], concernText(r), nameOf(n), h('span', { class: 'num' }, fmt(n.dob)), pc(n), view(n)]), 'No referrals match')
     : table([{ label: 'Person' }, { label: 'Date of birth', cls: 'col-optional' }, { label: 'Nominal', cls: 'col-optional' }, { label: 'Postcode' }, { label: 'Case' }],
       shownRows.map(({ n }) => [nameOf(n), h('span', { class: 'num' }, fmt(n.dob)), n.ref, pc(n), view(n)]), 'No people match'));
 }

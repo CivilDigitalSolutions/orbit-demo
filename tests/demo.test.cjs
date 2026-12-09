@@ -23,6 +23,23 @@ async function axe(page, label) {
   const r = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
   ok(r.violations.length === 0, `axe ${label}: ${r.violations.map((v) => v.id + ' ' + v.nodes.map((n) => n.target.join(' ')).slice(0, 2).join(',')).join(' | ') || 'clean'}`);
 }
+async function fillReferral(page) {
+  await page.selectOption('#f-behaviour', 'approach');
+  await page.fill('#f-fixation', 'ex m'); await page.keyboard.press('Enter');   // keyboard: first match
+  await page.fill('#f-when', '2026-11-29');
+  const names = await page.$$eval('section[aria-label="Content"] input[value=no], section[aria-label="Approach"] input[value=no]', (els) => [...new Set(els.map((e) => e.name))]);
+  for (const n of names) await page.check(`input[name=${n}][value=no]`);
+  await page.fill('#f-acount', '1'); await page.selectOption('#f-nature', 'concerning');
+  await page.fill('#f-www', 'Town hall'); await page.fill('#f-summary', 'Test'); await page.check('input[name=mh][value=no]');
+}
+async function fillReview(page) {
+  await page.check('#review-form input[name=concern][value=high]');
+  await page.fill('#review-form #f-rationale', 'Escalating');
+  for (const k of ['previous_communications', 'previous_approaches', 'same_focus']) await page.check(`#review-form input[name=${k}][value=no]`);
+  await page.selectOption('#review-form #f-consultant', 'con');
+  await page.check('#review-form input[name=deciders][value=cw]');
+  await page.check('#review-form input[name=ctap][value=yes]');
+}
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   URL = `http://127.0.0.1:${server.address().port}/`;
@@ -41,6 +58,13 @@ async function axe(page, label) {
     await page.click('button.link:has-text("REF-000231")');
     await page.click('button:has-text("Start triage")');
     await page.click('button:has-text("Same person")');
+    ok(await page.isVisible('text=Turned up at an iconic site') && !(await page.isVisible('text=Mass mailing to multiple recipients')), 'referral shows the answers for its type (approach, not communication)');
+    await page.click('button.button:has-text("Accept")');
+    await page.waitForTimeout(400);
+    ok(await page.isVisible('.notice:has-text("Missing fields")') && await page.isVisible('.notice li:has-text("Initial concern level")'), 'accept needs the review: concern level, consultant, decision makers');
+    await axe(page, 'referral review with errors');
+    await page.click('.notice-close');
+    await fillReview(page);
     await page.click('button.button:has-text("Accept")');
     await page.waitForTimeout(300);
     ok(await page.isVisible('h1:has-text("CASE-000041")'), 'merge + accept adds to existing open case CASE-000041');
@@ -49,11 +73,42 @@ async function axe(page, label) {
     await page.click('.nav-link:has-text("Referrals")');
     await page.click('button.link:has-text("REF-000232")');
     await page.click('button:has-text("Start triage")');
+    await fillReview(page);
     await page.click('button.button:has-text("Accept")');
     await page.waitForTimeout(300);
     ok(await page.isVisible('h1:has-text("CASE-000042")') && await page.isVisible('.meta >> text=Episode 2') && await page.isVisible('text=F10 · Mental'), 'closed case reopened as episode 2; previous closure report still shown');
     await page.screenshot({ path: `${OUT}/demo-case.png`, fullPage: true });
     await axe(page, 'case page');
+
+    // Nominal record on the case
+    await page.click('.nav-link:has-text("Cases")');
+    await page.click('button.link:has-text("CASE-000041")');
+    ok(await page.isVisible('text=943 476 5919'), 'nominal details: NHS number');
+    await page.click('button[aria-label^="Enlarge photo"]');
+    ok(await page.isVisible('dialog .photo-large img'), 'clicking the photo opens a larger view');
+    await axe(page, 'photo enlarged');
+    await page.keyboard.press('Escape');
+    ok(!(await page.isVisible('dialog')), 'larger view closes with Escape');
+    ok(await page.isVisible('text=Jay Ashworth · last used'), 'most recently used alias shown');
+    await page.click('[data-ntab="aliases"]');
+    ok((await page.$$('section[aria-label="Nominal record"] tbody tr')).length === 3, 'previous aliases browsable');
+    await page.click('button.link:has-text("Jordan Ashe")');
+    ok(await page.isVisible('dialog >> text=03 Dec 1991'), 'alias holds the same details as the nominal');
+    await page.keyboard.press('Escape');
+    await page.click('[data-ntab="identifiers"]');
+    ok(await page.isVisible('td:has-text("@jash_91")') && await page.isVisible('td:has-text("Facebook")'), 'identifiers with social platform');
+    await page.click('[data-ntab="addresses"]');
+    ok(await page.isVisible('th:has-text("Last known")'), 'addresses show last known date');
+    await page.click('[data-ntab="policing"]');
+    ok(await page.isVisible('td:has-text("VM-2024-118")'), 'policing records: yes/no + reference');
+    await page.click('section[aria-label="Nominal record"] .section-head .icon-button');
+    await page.click('.menu-item:has-text("Update policing records")');
+    await page.check('dialog input[name=pi_pi4][value=yes]'); await page.fill('dialog #f-pr_pi4', 'FL-778');
+    await page.click('dialog button[type=submit]'); await page.waitForTimeout(300);
+    ok(await page.isVisible('td:has-text("FL-778")'), 'policing record updated');
+    await page.click('[data-ntab="history"]');
+    ok(await page.isVisible('text=Pushed a security officer'), 'history of: free-text detail');
+    await axe(page, 'nominal record');
 
     // ⋯ menu + add action validation
     await page.click('.page-actions .icon-button');
@@ -132,15 +187,64 @@ async function axe(page, label) {
     await page.fill('#f-idval', '2014 0187654t');
     await page.click('button:has-text("Search")');
     ok(await page.isVisible('text=1 found'), 'field op exact PNC search (format-insensitive)');
+    await page.fill('#f-idval', '943 476 5919'); await page.click('button:has-text("Search")');
+    ok(await page.isVisible('text=1 found'), 'field op search by NHS number');
     await page.click('button:has-text("New person")');
     await page.click('button:has-text("Submit")');
     await page.waitForTimeout(400);
     ok(await page.evaluate(() => document.activeElement.id) === 'f-ngiven', 'missing fields: focus on first');
     await page.fill('#f-ngiven', 'Test'); await page.fill('#f-nfamily', 'Person'); await page.fill('#f-ndob', '2000-02-02');
-    await page.selectOption('#f-concern', 'Other'); await page.fill('#f-reason', 'Test'); await page.check('input[name=risk][value=No]');
+    ok(!(await page.isVisible('section[aria-label="Approach"]')) && !(await page.isVisible('section[aria-label="Communication"]')), 'sections wait for the type of behaviour');
+    await page.click('button:has-text("Submit")'); await page.waitForTimeout(300);
+    ok(await page.isVisible('.notice li:has-text("Object of fixation")'), 'object of fixation is required');
+    await page.click('.notice-close');
+    await page.selectOption('#f-behaviour', 'approach');
+    ok(await page.isVisible('section[aria-label="Approach"]') && !(await page.isVisible('section[aria-label="Communication"]')), 'approach shows approach questions only');
+    ok((await page.$$('#f-behaviour option')).length === 5, 'four types of inappropriate behaviour');
+    await page.fill('#f-fixation', 'r');
+    const shown = await page.$$eval('#lb-fixation [role=option]', (els) => els.map((e) => e.textContent.trim()));
+    ok(shown.includes('Royal') && shown.includes('Local councillor') && !shown.includes('MP') && !shown.some((t) => t.startsWith('Mayor')), `object of fixation is searchable, active items only: ${shown.join(', ')}`);
+    await page.click('#lb-fixation [role=option]:has-text("Royal")');
+    ok((await page.$$('input[type=hidden][name=fixation]')).length === 1 && await page.isVisible('.combo-chosen li:has-text("Royal")'), 'choosing adds it to the selected list');
+    await page.click('button[aria-label="Remove Royal"]');
+    ok((await page.$$('input[type=hidden][name=fixation]')).length === 0, 'selected items can be removed');
+    ok(!(await page.isVisible('legend:text-is("Principal")')), 'one list: object of fixation');
+    await page.fill('#f-fixation', 'pol');
+    await axe(page, 'field op referral form (search open)');
+    await page.keyboard.press('Escape');
+    await fillReferral(page);
+    ok(await page.isVisible('.combo-chosen li:has-text("Ex MP")'), 'keyboard selection works');
     await page.click('button:has-text("Submit")');
     ok(await page.isVisible('text=Referral submitted') && (await page.$$('.nav-link')).length === 1, 'field op submits; no history views');
     await axe(page, 'field op done');
+
+    // Case worker: creates a referral on desktop
+    await page.selectOption('#role', 'case_worker');
+    await page.click('.nav-link:has-text("Referrals")');
+    await page.click('.page-actions button:has-text("New referral")');
+    await page.fill('#f-family', 'Hassan'); await page.click('button:has-text("Search")');
+    await page.click('.result button:has-text("Select")');
+    await fillReferral(page);
+    await page.click('button:has-text("Submit")'); await page.waitForTimeout(300);
+    ok(await page.isVisible('h1:has-text("REF-")') && await page.isVisible('.meta >> text=Desktop') && await page.isVisible('.meta >> text=From Jo Smith'), 'case worker submits a referral and lands on it');
+    ok(await page.isVisible('button:has-text("Start triage")'), 'their referral goes into triage like any other');
+    await page.click('.nav-link:has-text("Cases")'); await page.click('button.link:has-text("CASE-000043")');
+    await page.click('.page-actions .icon-button'); await page.click('.menu:not([hidden]) .menu-item:has-text("New referral")');
+    ok(await page.isVisible('.form-col >> text=Tyler Brennan') && await page.isVisible('#f-behaviour'), 'new referral from a case starts with that person');
+
+    // Org admin: managed lists
+    await page.selectOption('#role', 'org_admin');
+    ok(await page.isVisible('h1:has-text("Lists")'), 'org admin manages lists');
+    await page.click('.page-actions button:has-text("Add")'); await page.fill('dialog #f-label', 'Mayor of Northbridge');
+    await page.click('dialog button[type=submit]'); await page.waitForTimeout(300);
+    ok(await page.isVisible('td:has-text("Mayor of Northbridge")'), 'object of fixation added');
+    ok(!(await page.isVisible('.segmented button:has-text("Principals")')) && (await page.$$('tbody tr:has-text("Police") .icon-button')).length === 1, 'defaults are editable like any item; no principal list');
+    await page.click('tbody tr:has-text("Police") .icon-button'); await page.click('.menu:not([hidden]) .menu-item:has-text("Rename")');
+    await page.fill('dialog #f-label', 'Police officers'); await page.click('dialog button[type=submit]'); await page.waitForTimeout(300);
+    ok(await page.isVisible('td:has-text("Police officers")'), 'default item renamed');
+    await page.click('tbody tr:has-text("Judiciary") .icon-button'); await page.click('.menu:not([hidden]) .menu-item:has-text("Retire")');
+    ok(await page.isVisible('tr:has-text("Judiciary") >> text=Retired'), 'items are retired, not deleted');
+    await axe(page, 'lists');
 
     // Mobile: nav collapses, no sideways scroll
     await page.setViewportSize({ width: 390, height: 800 });
@@ -151,6 +255,15 @@ async function axe(page, label) {
     await page.screenshot({ path: `${OUT}/demo-mobile.png` });
     await page.selectOption('#role', 'researcher'); await page.waitForTimeout(400);
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'mobile research: no sideways scroll');
+    await page.selectOption('#role', 'case_worker'); await page.waitForTimeout(200);
+    await page.click('.nav .icon-button'); await page.click('.menu-item:has-text("Referrals")');
+    await page.click('button.link:has-text("REF-000233")'); await page.click('button:has-text("Start triage")');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'mobile referral review: no sideways scroll');
+    await page.screenshot({ path: `${OUT}/demo-mobile-review.png`, fullPage: true });
+    await page.click('.nav .icon-button'); await page.click('.menu-item:has-text("Cases")');
+    await page.click('button.link:has-text("CASE-000041")');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'mobile nominal record: no sideways scroll');
+    await page.screenshot({ path: `${OUT}/demo-mobile-nominal.png` });
     ok(errs.length === 0, 'no JS errors ' + errs.join(' ; '));
     await page.close();
   }
