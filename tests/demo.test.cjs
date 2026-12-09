@@ -119,7 +119,7 @@ async function fillReview(page) {
     await page.screenshot({ path: `${OUT}/demo-validation.png` });
     await axe(page, 'dialog with errors');
     await page.fill('dialog #f-title', 'Call sister');
-    await page.fill('dialog #f-due', '2026-12-10');
+    await page.fill('dialog #f-due', new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10));
     await page.click('dialog button[type=submit]');
     await page.waitForTimeout(300);
     ok(await page.isVisible('td:has-text("Call sister")'), 'action added');
@@ -214,6 +214,16 @@ async function fillReview(page) {
     await page.keyboard.press('Escape');
     await fillReferral(page);
     ok(await page.isVisible('.combo-chosen li:has-text("Ex MP")'), 'keyboard selection works');
+    await page.fill('#f-when', new Date(Date.now() + 864e5).toISOString().slice(0, 10));
+    await page.click('button:has-text("Submit")');
+    await page.waitForTimeout(400);
+    ok(await page.isVisible('.notice:has-text("Check these fields")') && await page.isVisible('.field.is-invalid .field-error:has-text("cannot be after")'), 'an incident date after the date of referral is flagged on the field');
+    ok(await page.evaluate(() => document.activeElement.id) === 'f-when', 'focus moves to the date that is wrong');
+    ok(!(await page.isVisible('text=Referral submitted')), 'nothing is submitted while the date is wrong');
+    await axe(page, 'field op referral form (date conflict)');
+    await page.fill('#f-when', '2026-11-29');
+    await page.waitForTimeout(300);
+    ok(!(await page.isVisible('.field.is-invalid')) && !(await page.isVisible('.notice:has-text("Check these fields")')), 'correcting the date clears the error and the notice');
     await page.click('button:has-text("Submit")');
     ok(await page.isVisible('text=Referral submitted') && (await page.$$('.nav-link')).length === 1, 'field op submits; no history views');
     await axe(page, 'field op done');

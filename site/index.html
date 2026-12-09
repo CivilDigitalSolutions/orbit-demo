@@ -429,7 +429,12 @@ textarea.field-input { min-height: 110px; resize: vertical; }
 'use strict';
 
 /* ------------------------------------------------------------------ helpers */
-const TODAY = '2026-11-30';
+// The demo is walked through months after it was built, so "today" is the real date rather than
+// the day the data was written. Seeded action due dates shift by the same amount (see act below),
+// which keeps the intended mix of overdue and upcoming work however long the demo sits unchanged.
+const SEED_DAY = '2026-11-30';
+const TODAY = (() => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); })();
+const shiftDay = (iso) => new Date(Date.parse(iso) + (Date.parse(TODAY) - Date.parse(SEED_DAY))).toISOString().slice(0, 10);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmt = (iso) => { if (!iso) return ''; const [y, m, d] = iso.slice(0, 10).split('-'); return `${d} ${MONTHS[+m - 1]} ${y}`; };
 const $ = (s, r = document) => r.querySelector(s);
@@ -576,7 +581,7 @@ function seed() {
   const cs = (o) => C.push(Object.assign({ status: 'open', members: [], updates: [], actions: [], risks: [], intel: [], hold: null }, o));
   const ep = (no, opened, reason, referralRef, closed) => Object.assign({ no, opened, openedBy: 'cw', reason, referralRef }, closed || {});
   const closedBy = (date, outcome, icd, closureReason) => ({ closed: date, closedBy: 'con', outcome, icd, closureReason });
-  let aid = 0; const act = (title, assignees, due, status = 'open') => ({ id: 'a' + (++aid), title, assignees, due, status });
+  let aid = 0; const act = (title, assignees, due, status = 'open') => ({ id: 'a' + (++aid), title, assignees, due: shiftDay(due), status });
 
   // CASE-000041 Jordan Ashworth: closed once, reopened
   ref({ id: 'r118', ref: 'REF-000118', nominalId: 'n101', status: 'accepted', submittedAt: '2025-01-12', incidentOn: '2025-01-08', yes: ['letters', 'emails', 'demand_language', 'anger'], count: 14, summary: 'Letters and emails to the MP’s office demanding she reopen his housing case. Tone increasingly hostile.', whereWhat: 'Constituency office, December to January. Fourteen items.', triageOwner: 'cw', decidedBy: 'cw', decidedAt: '2025-01-14', caseId: 'c41', review: review('moderate', 'Grievance, no threat yet.', { risks: ['k1'] }) });
@@ -728,14 +733,26 @@ function isMissing(f) {
   if (req.some((c) => c.type === 'radio' || c.type === 'checkbox')) return !cs.some((c) => c.checked);
   return req.some((c) => c.value.trim() === '');
 }
-function markInvalid(f) {
+function markInvalid(f, msg = 'Required') {
   f.classList.add('is-invalid');
   let e = f.querySelector('.field-error');
-  if (!e) { e = h('p', { class: 'field-error', id: 'err' + (++uid) }, 'Required'); f.append(e); }
+  if (!e) { e = h('p', { class: 'field-error', id: 'err' + (++uid) }, msg); f.append(e); } else { e.textContent = msg; }
   controlsOf(f).forEach((c) => { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', e.id); });
 }
 function clearInvalid(f) { f.classList.remove('is-invalid'); controlsOf(f).forEach((c) => c.removeAttribute('aria-invalid')); }
 function goTo(f) { const t = controlsOf(f)[0] || f; f.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); t.focus({ preventScroll: true }); }
+function fieldProblem(form, key, msg) {
+  const f = [...form.querySelectorAll('.field')].find((x) => x.dataset.key === key);
+  if (!f) { toast(msg); return; }
+  form.querySelectorAll('.field.is-invalid').forEach(clearInvalid);
+  if (missingNotice) { dismiss(missingNotice); missingNotice = null; }
+  markInvalid(f, msg);
+  goTo(f);
+  const el = h('div', { class: 'notice', role: 'alert' },
+    h('div', { class: 'notice-head' }, h('span', null, 'Check these fields'), h('button', { class: 'notice-close', type: 'button', 'aria-label': 'Close', onclick: () => dismiss(el) }, '×')),
+    h('ul', { class: 'notice-list' }, h('li', { 'data-for': key }, h('button', { type: 'button', class: 'notice-link', onclick: () => goTo(f) }, msg))));
+  missingNotice = showNote(el, 6000);
+}
 function attachValidation(form, onValid) {
   form.noValidate = true;
   form.addEventListener('submit', (ev) => {
@@ -1025,7 +1042,7 @@ function foForm() {
   beh.addEventListener('change', sync); sync();
   attachValidation(form, (f) => {
     const fd = new FormData(f);
-    if (val(f, 'when') > val(f, 'rdate')) { toast('When cannot be after the date of referral'); return; }
+    if (val(f, 'when') > val(f, 'rdate')) { fieldProblem(f, 'when', 'When cannot be after the date of referral'); return; }
     let nid = st.nominalId;
     if (!nid) {
       nid = 'n' + (++uid) + 'x';
