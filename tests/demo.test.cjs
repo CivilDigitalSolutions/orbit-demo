@@ -52,6 +52,10 @@ async function fillReview(page) {
     await page.screenshot({ path: `${OUT}/demo-${scheme}-workfile.png` });
     if (scheme === 'dark') { await axe(page, 'dark work file'); ok(errs.length === 0, 'dark: no errors ' + errs.join(';')); await page.close(); continue; }
     await axe(page, 'work file');
+    const waiting = '.section:has(h2:has-text("Waiting to be triaged"))';
+    ok(await page.isVisible(`${waiting} button.link:has-text("REF-000233")`), 'the work file lists the referrals waiting to be triaged');
+    ok((await page.textContent('h2:has-text("Waiting to be triaged")')).includes('(3)'), 'and counts them');
+    ok(await page.$eval(`${waiting} tbody tr:first-child button.link`, (b) => b.textContent) === 'REF-000231', 'longest waiting first');
 
     // Triage: merge duplicate then accept -> reopen existing case
     await page.click('.nav-link:has-text("Referrals")');
@@ -238,6 +242,14 @@ async function fillReview(page) {
     await page.click('button:has-text("Submit")'); await page.waitForTimeout(300);
     ok(await page.isVisible('h1:has-text("REF-")') && await page.isVisible('.meta >> text=Desktop') && await page.isVisible('.meta >> text=From Jo Smith'), 'case worker submits a referral and lands on it');
     ok(await page.isVisible('button:has-text("Start triage")'), 'their referral goes into triage like any other');
+    const mine = (await page.textContent('h1')).match(/REF-\d+/)[0];
+    await page.click('.nav-link:has-text("Work file")');
+    ok(await page.isVisible(`${waiting} button.link:has-text("${mine}")`), 'a referral waits in the work file queue until someone picks it up');
+    await page.click(`${waiting} button.link:has-text("${mine}")`);
+    await page.click('button:has-text("Start triage")');
+    await page.click('.nav-link:has-text("Work file")');
+    ok(await page.isVisible(`.section:has(h2:has-text("In triage")) button.link:has-text("${mine}")`)
+      && !(await page.isVisible(`${waiting} button.link:has-text("${mine}")`)), 'starting triage moves it out of the queue and into your own list');
     await page.click('.nav-link:has-text("Cases")'); await page.click('button.link:has-text("CASE-000043")');
     await page.click('.page-actions .icon-button'); await page.click('.menu:not([hidden]) .menu-item:has-text("New referral")');
     ok(await page.isVisible('.form-col >> text=Tyler Brennan') && await page.isVisible('#f-behaviour'), 'new referral from a case starts with that person');

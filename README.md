@@ -12,7 +12,7 @@ Use **View as** in the grey bar at the top to switch role:
 
 | Role | What to show |
 |---|---|
-| Case worker · Jo Smith | Work file; create a referral (Referrals → New referral, or from a case); triage a referral (REF-000231: merge duplicate → accept into the existing case; REF-000232: accept → closed case reopened as episode 2) — accept needs the review (concern level, consultant in charge, risk factors, decision makers, CTAP, THRIVE+); the nominal record on a case page (details, aliases, addresses, identifiers, policing records, history); add updates and actions |
+| Case worker · Jo Smith | Work file (open cases, actions, and the referrals waiting to be triaged); create a referral (Referrals → New referral, or from a case); triage a referral (REF-000231: merge duplicate → accept into the existing case; REF-000232: accept → closed case reopened as episode 2) — accept needs the review (concern level, consultant in charge, risk factors, decision makers, CTAP, THRIVE+); the nominal record on a case page (details, aliases, addresses, identifiers, policing records, history); add updates and actions |
 | Supervisor · Sam Lee | Team work files, change lead, retention hold, PDF export (FOI / SAR) and the export register |
 | Consultant · Dr Priya Nair | Close a case with outcome and ICD-10 closure report, reopen |
 | Researcher · Chris Doyle | Filter referrals or nominals, draw an area on the map (lasso), save groups; cases are read only |
@@ -47,7 +47,7 @@ git commit -am "Sync demo from Orbit" && git push   # to main → live in about 
 
 `sync-from-orbit.mjs` wraps Orbit's built page fragment in a full HTML document and points Leaflet at the copy in `site/vendor/leaflet/` (1.9.4, BSD-2-Clause), so the site does not depend on a script CDN.
 
-Current site built from Orbit commit `52f7ba0`.
+Current site built from Orbit commit `6491b36`.
 
 ## Layout
 

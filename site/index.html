@@ -1063,22 +1063,29 @@ function foForm() {
 }
 
 /* ------------------------------------------------------------------ work file + team */
-function workfileFor(uidv) {
+function workfileFor(uidv, own) {
   const cases = D.C.filter((c) => c.status === 'open' && (c.lead === uidv || c.members.includes(uidv)));
   const acts = D.C.flatMap((c) => c.actions.filter((a) => a.assignees.includes(uidv) && a.status !== 'done').map((a) => ({ a, c })));
   const refs = D.R.filter((r) => r.triageOwner === uidv && ['submitted', 'in_triage'].includes(r.status));
+  // Nobody owns a referral until someone starts triage, so an unassigned one would otherwise sit in no
+  // work file at all. The queue is shared, which is why it is only shown on your own work file: in a
+  // colleague's it would read as work assigned to them.
+  const queue = own ? D.R.filter((r) => r.status === 'submitted' && !r.triageOwner)
+    .sort((a, b) => (a.submittedAt + a.ref).localeCompare(b.submittedAt + b.ref)) : [];
   return [
     section(`Open cases (${cases.length})`, table([{ label: 'Case' }, { label: 'Person' }, { label: 'Role', cls: 'col-optional' }, { label: 'Opened', cls: 'col-optional' }],
       cases.map((c) => { const n = D.N[c.nominalId]; const e = c.episodes[c.episodes.length - 1]; return [linkBtn(c.ref, () => go('case', { id: c.id })), nameOf(n), c.lead === uidv ? 'Lead' : 'Member', h('span', { class: 'num' }, fmt(e.opened))]; }), 'No open cases')),
     section(`Actions (${acts.length})`, table([{ label: 'Action' }, { label: 'Case' }, { label: 'Due', cls: 'col-optional' }, { label: 'Status' }],
       acts.sort((x, y) => x.a.due.localeCompare(y.a.due)).map(({ a, c }) => [a.title, linkBtn(c.ref, () => go('case', { id: c.id })), h('span', { class: 'num' }, fmt(a.due)), statusText(a.status, a.due)]), 'No actions')),
-    section(`Referrals (${refs.length})`, table([{ label: 'Referral' }, { label: 'Person' }, { label: 'Status' }],
+    section(`In triage (${refs.length})`, table([{ label: 'Referral' }, { label: 'Person' }, { label: 'Status' }],
       refs.map((r) => [linkBtn(r.ref, () => go('referral', { id: r.id })), nameOf(D.N[r.nominalId]), REF_STATUS[r.status]]), 'No referrals in triage')),
+    own ? section(`Waiting to be triaged (${queue.length})`, table([{ label: 'Referral' }, { label: 'Person' }, { label: 'Received', cls: 'col-optional' }, { label: 'Type', cls: 'col-optional' }],
+      queue.map((r) => { const n = D.N[r.nominalId]; return [linkBtn(r.ref, () => go('referral', { id: r.id })), [nameOf(n), n.status === 'provisional' ? h('span', { class: 'muted' }, ' · new') : null], h('span', { class: 'num' }, fmt(r.submittedAt)), BEHAVIOUR_SHORT[r.behaviour]]; }), 'Nothing waiting')) : null,
   ];
 }
 function viewWorkfile() {
   if (S.view === 'member') { const u = USERS[S.params.id]; return [head(`${u.name} · work file`, null, ['Team', () => go('team')]), meta(u.label), workfileFor(u.id)]; }
-  return [head('Work file'), meta(me().name), workfileFor(me().id)];
+  return [head('Work file'), meta(me().name), workfileFor(me().id, true)];
 }
 function viewTeam() {
   const rows = TEAM.filter((id) => id !== me().id).map((id) => { const u = USERS[id];
